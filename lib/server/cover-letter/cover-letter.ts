@@ -1,9 +1,6 @@
 import "server-only";
 import type { MasterResume, ResumeView } from "@/lib/schemas/resume";
-import type {
-  CoverLetterResponse,
-  CoverLetterVariants,
-} from "@/lib/schemas/cover-letter";
+import type { CoverLetterResponse, CoverLetterVariants } from "@/lib/schemas/cover-letter";
 import { CoverLetterVariantsSchema } from "@/lib/schemas/cover-letter";
 import { buildDefaultResumeView } from "@/lib/resume/build-default-resume";
 import { analyzeJob } from "@/lib/server/ats/analyze-job";

@@ -1,6 +1,10 @@
 import { normalizeTypography } from "@/lib/shared/text-normalize";
 import { wrapAtomicUnits, wrapText, type WrappedLine } from "@/lib/resume/layout/rich-wrap";
-import { resolveFontStyle, type FontFamilyKey, type FontStyleKey } from "@/lib/resume/layout/font-families";
+import {
+  resolveFontStyle,
+  type FontFamilyKey,
+  type FontStyleKey,
+} from "@/lib/resume/layout/font-families";
 import { GLUE_SPACE, textWidth } from "@/lib/resume/layout/fonts";
 export type { WrappedLine };
 import type { IconKind, LayoutResult, Op, Run, TemplateSpec } from "./types";
@@ -70,7 +74,13 @@ export class LayoutCtx {
     this.bottoms[column] = Math.max(this.bottoms[column] ?? 0, baseline);
   }
 
-  width(text: string, size: number, style: FontStyleKey = "regular", family: FontFamilyKey = this.family, spacing = 0): number {
+  width(
+    text: string,
+    size: number,
+    style: FontStyleKey = "regular",
+    family: FontFamilyKey = this.family,
+    spacing = 0,
+  ): number {
     return textWidth(text, size, style, family) + spacing * text.length;
   }
 
@@ -84,7 +94,10 @@ export class LayoutCtx {
     const style = o.style ?? "regular";
     const raw = o.runs ?? [{ text: o.text ?? "", style }];
     const runs = raw.map((r) => ({
-      text: normalizeTypography(o.uppercase ? r.text.toUpperCase() : r.text).replaceAll(GLUE_SPACE, " "),
+      text: normalizeTypography(o.uppercase ? r.text.toUpperCase() : r.text).replaceAll(
+        GLUE_SPACE,
+        " ",
+      ),
       style: resolveFontStyle(family, r.style),
     }));
     const w = this.runsWidth(runs, o.size, family, o.spacing ?? 0);
@@ -106,7 +119,14 @@ export class LayoutCtx {
     return w;
   }
 
-  rect(x: number, y: number, w: number, h: number, fill = BLACK, extra: { opacity?: number; radius?: number } = {}): void {
+  rect(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+    fill = BLACK,
+    extra: { opacity?: number; radius?: number } = {},
+  ): void {
     this.ops.push({ t: "rect", x, y, w, h, fill, ...extra });
   }
 
@@ -123,8 +143,18 @@ export class LayoutCtx {
    * Greedy wrap of plain or rich-markup text into lines of styled word units. Rich text is measured
    * with each word's own style (bold labels, italic words), plain text with whole-line kerning.
    */
-  wrap(text: string, width: number, o: { size?: number; style?: FontStyleKey; family?: FontFamilyKey } = {}): WrappedLine[] {
-    return wrapText(text, width, o.size ?? this.size, o.style ?? "regular", o.family ?? this.family);
+  wrap(
+    text: string,
+    width: number,
+    o: { size?: number; style?: FontStyleKey; family?: FontFamilyKey } = {},
+  ): WrappedLine[] {
+    return wrapText(
+      text,
+      width,
+      o.size ?? this.size,
+      o.style ?? "regular",
+      o.family ?? this.family,
+    );
   }
 
   /** Greedy fill of atomic units (never split inside a unit); every line is plain text. */
@@ -133,7 +163,14 @@ export class LayoutCtx {
     width: number,
     o: { size?: number; style?: FontStyleKey; family?: FontFamilyKey; sep?: string } = {},
   ): WrappedLine[] {
-    return wrapAtomicUnits(units, width, o.size ?? this.size, o.style ?? "regular", o.family ?? this.family, o.sep);
+    return wrapAtomicUnits(
+      units,
+      width,
+      o.size ?? this.size,
+      o.style ?? "regular",
+      o.family ?? this.family,
+      o.sep,
+    );
   }
 
   /** Draws already-broken lines by baseline. Justified lines place each unit at a computed x. */

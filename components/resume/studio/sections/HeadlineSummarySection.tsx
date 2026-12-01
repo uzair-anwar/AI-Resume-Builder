@@ -21,9 +21,7 @@ export function HeadlineSummarySection({ resume, onChange, budgets }: Props) {
     <div className="grid gap-4">
       <RichTextField
         label={
-          <span className="flex w-full justify-between gap-2">
-            Headline {lineLabel(1, 1)}
-          </span>
+          <span className="flex w-full justify-between gap-2">Headline {lineLabel(1, 1)}</span>
         }
         value={resume.headline}
         onChange={(headline) => onChange({ ...resume, headline })}

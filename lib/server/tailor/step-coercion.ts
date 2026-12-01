@@ -48,7 +48,12 @@ export function coerceSummaryStep(
   let summary = nt(parsed.data.summary);
   summary = stripForbiddenTerms(summary, analysis);
   summary = stripDisallowedNumbers(summary, allowedNums);
-  summary = fitToMaxWrappedLines(summary, summaryLineCap(analysis.lineBudgets), columnWidth(), bodySize());
+  summary = fitToMaxWrappedLines(
+    summary,
+    summaryLineCap(analysis.lineBudgets),
+    columnWidth(),
+    bodySize(),
+  );
   if (!summary.trim()) return null;
   return { summary };
 }
@@ -194,7 +199,10 @@ export function salvageProjectStep(
   let description = nt(parsed.data.description);
   description = stripDisallowedNumbers(description, srcNums);
   description = fitToMaxWrappedLines(description, max, columnWidth(), bodySize());
-  const original = src.facts.map((f) => f.text).join(" ").trim();
+  const original = src.facts
+    .map((f) => f.text)
+    .join(" ")
+    .trim();
   if (!description.trim() || description.trim() === original) return null;
 
   return { description, sourceFactIds: ids };

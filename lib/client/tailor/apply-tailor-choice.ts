@@ -19,13 +19,16 @@ export function applyKeepOriginal(resume: ResumeView, change: Change): ResumeVie
       ...resume,
       projects: resume.projects.map((p) => {
         if (p.id !== projectId) return p;
-        const lines = original.split("\n").map((s) => s.trim()).filter(Boolean);
-        const stubFacts = (p.bullets ?? [{ text: lines[0] ?? original, sourceFactIds: [p.id] }]).map(
-          (b, i) => ({
-            id: b.sourceFactIds[0] ?? p.id,
-            text: lines[i] ?? lines[0] ?? original,
-          }),
-        );
+        const lines = original
+          .split("\n")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        const stubFacts = (
+          p.bullets ?? [{ text: lines[0] ?? original, sourceFactIds: [p.id] }]
+        ).map((b, i) => ({
+          id: b.sourceFactIds[0] ?? p.id,
+          text: lines[i] ?? lines[0] ?? original,
+        }));
         const bullets = stubFacts.map((f) => ({ text: f.text, sourceFactIds: [f.id] }));
         return { ...p, description: lines.join(" "), bullets };
       }),

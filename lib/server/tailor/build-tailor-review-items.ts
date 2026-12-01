@@ -35,17 +35,22 @@ export function buildTailorReviewItems(
     if (!src) continue;
     const original = src.facts.map((f) => f.text).join("\n");
     const suggested = previous.projectAiSuggestions?.[src.id]?.trim();
-    const tailored =
-      suggested && norm(suggested) !== norm(original) ? suggested : "";
+    const tailored = suggested && norm(suggested) !== norm(original) ? suggested : "";
     push({ factId: `project:${src.id}`, original, tailored });
   }
 
   for (const c of changes) {
     if (c.factId.startsWith("project:")) continue;
-    const keepSummary = warnings.some((w) => /Kept original summary/i.test(w)) && c.factId === "summary";
-    const keepHeadline = warnings.some((w) => /Kept original headline/i.test(w)) && c.factId === "headline";
+    const keepSummary =
+      warnings.some((w) => /Kept original summary/i.test(w)) && c.factId === "summary";
+    const keepHeadline =
+      warnings.some((w) => /Kept original headline/i.test(w)) && c.factId === "headline";
     const keepBullet = warnings.some((w) => /Kept original bullets for/.test(w));
-    if (keepSummary || keepHeadline || (keepBullet && c.factId !== "summary" && c.factId !== "headline")) {
+    if (
+      keepSummary ||
+      keepHeadline ||
+      (keepBullet && c.factId !== "summary" && c.factId !== "headline")
+    ) {
       push(c);
     }
   }

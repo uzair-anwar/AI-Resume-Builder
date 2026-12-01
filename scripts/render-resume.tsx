@@ -18,7 +18,9 @@ const arg = (n: string, d?: string) => {
 };
 ensureServerFonts();
 const template = getTemplate(arg("--template", "mern"));
-const master = MasterResumeSchema.parse(JSON.parse(readFileSync(arg("--master", "data/master-resume.json")!, "utf8")));
+const master = MasterResumeSchema.parse(
+  JSON.parse(readFileSync(arg("--master", "data/master-resume.json")!, "utf8")),
+);
 const view = limitResumeViewProjects(buildDefaultResumeView(master));
 if (process.argv.includes("--match-ref")) {
   view.person = { ...view.person, location: arg("--location", "Pakistan")!, phone: "" };

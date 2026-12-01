@@ -54,7 +54,10 @@ import {
   isTransientTailorAiFailure,
   keptOriginalProjectWarning,
 } from "@/lib/server/tailor/tailor-ai-failure";
-import { runStructuredAiCall, type TailorAiOptions } from "@/lib/server/tailor/tailor-steps/run-ai-structured";
+import {
+  runStructuredAiCall,
+  type TailorAiOptions,
+} from "@/lib/server/tailor/tailor-steps/run-ai-structured";
 
 export async function runTailorStep(
   step: TailorStepId,
@@ -207,8 +210,7 @@ export async function runTailorStep(
           lastRaw: result.lastRaw,
         });
         const coerced = coerceProjectStep(result.lastRaw, resume, analysis, proj.id);
-        const salvaged =
-          coerced ?? salvageProjectStep(result.lastRaw, resume, analysis, proj.id);
+        const salvaged = coerced ?? salvageProjectStep(result.lastRaw, resume, analysis, proj.id);
         if (salvaged) {
           projects.push({
             projectId: proj.id,
@@ -236,7 +238,8 @@ export async function runTailorStep(
   if (step === "headline") {
     const summary = previous.summary ?? defaultSummaryText(resume);
     const skillIds =
-      previous.selectedSkillIds ?? deterministicSkillOrder(resume, analysis, family).selectedSkillIds;
+      previous.selectedSkillIds ??
+      deterministicSkillOrder(resume, analysis, family).selectedSkillIds;
     const skillNames = skillIds
       .map((id) => resume.skills.find((s) => s.id === id)?.name)
       .filter(Boolean) as string[];

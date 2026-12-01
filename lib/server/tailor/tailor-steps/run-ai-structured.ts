@@ -1,6 +1,10 @@
 import "server-only";
 import { isProviderCoolingDown, markProviderCooldown } from "@/lib/ai/cooldown";
-import { isRetryableError, pickNextProvider, shouldStopAttempts } from "@/lib/ai/orchestrator-logic";
+import {
+  isRetryableError,
+  pickNextProvider,
+  shouldStopAttempts,
+} from "@/lib/ai/orchestrator-logic";
 import {
   aiCallMaxElapsedMs,
   readProviderEnv,
@@ -59,9 +63,7 @@ export async function runStructuredAiCall<T>(opts: {
   messages: ChatMessage[];
   jsonSchema: Record<string, unknown>;
   maxTokens: number;
-  validate: (raw: unknown) =>
-    | { ok: true; data: T }
-    | { ok: false; issues: ValidationIssue[] };
+  validate: (raw: unknown) => { ok: true; data: T } | { ok: false; issues: ValidationIssue[] };
   fixHint?: string;
 }): Promise<StructuredCallResult<T>> {
   const cfg = readProviderEnv();

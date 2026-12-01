@@ -14,9 +14,11 @@ export function registerPdfFonts(): void {
     const files = FONT_FAMILIES[key].files;
     const fonts: { src: string; fontWeight?: number; fontStyle?: "italic" | "normal" }[] = [];
     if (files.regular) fonts.push({ src: `${FONT_BASE}/${files.regular}`, fontWeight: 400 });
-    if (files.italic) fonts.push({ src: `${FONT_BASE}/${files.italic}`, fontWeight: 400, fontStyle: "italic" });
+    if (files.italic)
+      fonts.push({ src: `${FONT_BASE}/${files.italic}`, fontWeight: 400, fontStyle: "italic" });
     if (files.bold) fonts.push({ src: `${FONT_BASE}/${files.bold}`, fontWeight: 700 });
-    if (files.boldItalic) fonts.push({ src: `${FONT_BASE}/${files.boldItalic}`, fontWeight: 700, fontStyle: "italic" });
+    if (files.boldItalic)
+      fonts.push({ src: `${FONT_BASE}/${files.boldItalic}`, fontWeight: 700, fontStyle: "italic" });
     Font.register({ family: pdfFamilyName(key), fonts });
   }
   /** Lines are broken by our own measured layout; never let react-pdf hyphenate. */

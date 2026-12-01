@@ -224,7 +224,9 @@ export function trimAndFillSkills(
 
   const score = scoreSkills(resume, analysis, family);
   // Tiny order bias keeps the AI/relevance order as a tie-breaker.
-  const orderBias = new Map(selected.map((id, i) => [id, (selected.length - i) / (selected.length * 100)]));
+  const orderBias = new Map(
+    selected.map((id, i) => [id, (selected.length - i) / (selected.length * 100)]),
+  );
   const keepScore = (id: string) => (score.get(id) ?? 0) + (orderBias.get(id) ?? 0);
 
   // Fill: the AI/candidate list may be a subset; add back the best remaining skills that fit.
@@ -233,7 +235,10 @@ export function trimAndFillSkills(
     .filter((id) => {
       if (selected.includes(id)) return false;
       const nameKey = skillById.get(id)!.name.toLowerCase();
-      return (resume.allowDuplicateSkills || !nameSeen.has(nameKey)) && !hasForeignTerm(skillById.get(id)!.name, analysis);
+      return (
+        (resume.allowDuplicateSkills || !nameSeen.has(nameKey)) &&
+        !hasForeignTerm(skillById.get(id)!.name, analysis)
+      );
     })
     .sort((a, b) => keepScore(b) - keepScore(a));
   for (const id of rest) {

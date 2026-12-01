@@ -4,7 +4,10 @@ import { getTemplate } from "@/lib/resume/templates/registry";
 import { activeProfile } from "./profile";
 
 /** Exact one-page check: lays the resume out with the active template and compares to its bottom limit. */
-export function resumeOverflowPt(resume: ResumeView, templateId = activeProfile().templateId): number {
+export function resumeOverflowPt(
+  resume: ResumeView,
+  templateId = activeProfile().templateId,
+): number {
   return layoutResume(resume, getTemplate(templateId)).overflow;
 }
 

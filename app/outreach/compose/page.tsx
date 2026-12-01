@@ -1,23 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AppShell } from "@/components/ui/AppShell";
-import { loadOutreachEmailDraft, type OutreachEmailDraft } from "@/lib/client/outreach/draft-storage";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import {
+  loadOutreachEmailDraft,
+  type OutreachEmailDraft,
+} from "@/lib/client/outreach/draft-storage";
 import { buildGmailComposeUrl, buildMailtoUrl } from "@/lib/client/outreach/gmail-compose";
 import { formatPlainEmailBody } from "@/lib/shared/email-body-format";
 
 export default function OutreachComposePage() {
-  const [draft, setDraft] = useState<OutreachEmailDraft | null>(null);
-
-  useEffect(() => {
-    setDraft(loadOutreachEmailDraft());
-  }, []);
+  const [draft] = useState<OutreachEmailDraft | null>(() => loadOutreachEmailDraft());
 
   if (!draft) {
     return (
       <AppShell>
         <div className="page-gutter mx-auto max-w-2xl py-10">
+          <div className="mb-4 flex justify-end">
+            <ThemeToggle />
+          </div>
           <h1 className="text-2xl font-bold">Compose email</h1>
           <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
             No draft found. Generate an application email on the home page first, then click{" "}
@@ -41,17 +44,22 @@ export default function OutreachComposePage() {
   return (
     <AppShell>
       <div className="page-gutter mx-auto max-w-2xl space-y-6 py-8">
-        <header>
-          <h1 className="text-2xl font-bold tracking-tight">Send application email</h1>
-          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-            You send the message from your own Gmail account. This page keeps your subject and body
-            handy while you attach your resume PDF.
-          </p>
+        <header className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Send application email</h1>
+            <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+              You send the message from your own Gmail account. This page keeps your subject and
+              body handy while you attach your resume PDF.
+            </p>
+          </div>
+          <ThemeToggle className="shrink-0" />
         </header>
 
         <ol className="list-decimal space-y-2 pl-5 text-sm text-zinc-700 dark:text-zinc-300">
           <li>Download your tailored resume PDF from the home page (if you have not already).</li>
-          <li>Click <strong>Open in Gmail</strong> below.</li>
+          <li>
+            Click <strong>Open in Gmail</strong> below.
+          </li>
           <li>In Gmail, use the attach (paperclip) control and select your PDF.</li>
           <li>Review and send.</li>
         </ol>

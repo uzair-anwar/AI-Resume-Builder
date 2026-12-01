@@ -378,9 +378,7 @@
         {
           "id": "fact-micro1-1",
           "text": "Built AI-assisted mortgage workflows using AWS serverless technologies.",
-          "skills": [
-            "AWS"
-          ]
+          "skills": ["AWS"]
         },
         {
           "id": "fact-micro1-2",
@@ -395,9 +393,7 @@
         {
           "id": "fact-micro1-4",
           "text": "Created AI-powered training experiences using HeyGen workflows.",
-          "skills": [
-            "HeyGen"
-          ]
+          "skills": ["HeyGen"]
         },
         {
           "id": "fact-micro1-5",
@@ -407,10 +403,7 @@
         {
           "id": "fact-micro1-6",
           "text": "Built backend services with Node.js and Python for workflow automation.",
-          "skills": [
-            "Python",
-            "Node.js"
-          ]
+          "skills": ["Python", "Node.js"]
         },
         {
           "id": "fact-micro1-7",
@@ -440,9 +433,7 @@
         {
           "id": "fact-devsorb-3",
           "text": "Designed Node.js APIs powering reporting and business workflows.",
-          "skills": [
-            "Node.js"
-          ]
+          "skills": ["Node.js"]
         },
         {
           "id": "fact-devsorb-4",
@@ -477,9 +468,7 @@
         {
           "id": "fact-devsinc-1",
           "text": "Built healthcare and enterprise applications using React and Node.js.",
-          "skills": [
-            "Node.js"
-          ]
+          "skills": ["Node.js"]
         },
         {
           "id": "fact-devsinc-2",
@@ -489,25 +478,17 @@
         {
           "id": "fact-devsinc-3",
           "text": "Created REST APIs supporting reporting and workflow automation.",
-          "skills": [
-            "REST APIs"
-          ]
+          "skills": ["REST APIs"]
         },
         {
           "id": "fact-devsinc-4",
           "text": "Worked with PostgreSQL, MongoDB, and Redis for scalable solutions.",
-          "skills": [
-            "PostgreSQL",
-            "MongoDB",
-            "Redis"
-          ]
+          "skills": ["PostgreSQL", "MongoDB", "Redis"]
         },
         {
           "id": "fact-devsinc-5",
           "text": "Contributed to cloud deployments and CI/CD pipelines.",
-          "skills": [
-            "CI/CD"
-          ]
+          "skills": ["CI/CD"]
         },
         {
           "id": "fact-devsinc-6",

@@ -17,11 +17,7 @@ export function buildGmailComposeUrl(opts: {
   return `https://mail.google.com/mail/?${parts.join("&")}`;
 }
 
-export function buildMailtoUrl(opts: {
-  to?: string;
-  subject?: string;
-  body?: string;
-}): string {
+export function buildMailtoUrl(opts: { to?: string; subject?: string; body?: string }): string {
   const params = new URLSearchParams();
   if (opts.subject?.trim()) params.set("subject", opts.subject.trim());
   if (opts.body?.trim()) params.set("body", formatPlainEmailBody(opts.body));

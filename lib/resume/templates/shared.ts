@@ -47,7 +47,10 @@ export function bulletItem(
 }
 
 /** Ink offsets of the contact icons relative to their 9pt box (x) and the text baseline (y). */
-const ICON_SPEC: Record<"pin" | "mail" | "linkedin" | "github", { dx: number; up: number; w: number; h: number }> = {
+const ICON_SPEC: Record<
+  "pin" | "mail" | "linkedin" | "github",
+  { dx: number; up: number; w: number; h: number }
+> = {
   pin: { dx: 1.24, up: 6.48, w: 6.75, h: 8.73 },
   mail: { dx: 0.66, up: 5.25, w: 7.68, h: 6.5 },
   linkedin: { dx: 0, up: 6.75, w: 9, h: 9 },
@@ -72,7 +75,14 @@ export function contactItem(
 ): number {
   const spec = ICON_SPEC[o.kind];
   c.icon(o.kind, o.boxX + spec.dx, o.baseline - spec.up, spec.w, spec.h);
-  const w = c.text({ x: o.boxX + 9 + o.gap, y: o.baseline, text: o.text, size: o.size ?? 9, link: o.link, family: o.family });
+  const w = c.text({
+    x: o.boxX + 9 + o.gap,
+    y: o.baseline,
+    text: o.text,
+    size: o.size ?? 9,
+    link: o.link,
+    family: o.family,
+  });
   return o.boxX + 9 + o.gap + w;
 }
 
@@ -84,7 +94,13 @@ export function contactWidth(c: LayoutCtx, text: string, gap: number, size = 9):
 export type MarkerKind = "dot" | "dash";
 
 /** Bullet marker drawn left of the first line: round dot (3pt) or a text dash. */
-export function drawMarker(c: LayoutCtx, kind: MarkerKind, x: number, baseline: number, size = 9): void {
+export function drawMarker(
+  c: LayoutCtx,
+  kind: MarkerKind,
+  x: number,
+  baseline: number,
+  size = 9,
+): void {
   if (kind === "dot") c.dot(x, baseline);
   else c.text({ x, y: baseline, text: "-", size });
 }

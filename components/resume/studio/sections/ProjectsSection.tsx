@@ -24,7 +24,10 @@ export function ProjectsSection({ resume, onChange }: Props) {
         Up to {RESUME_MAX_PROJECTS} projects (chosen when you tailored). Edit copy only.
       </p>
       {projectsOnResume.map((p) => (
-        <div key={p.id} className="rounded-xl border border-zinc-200/80 p-3 dark:border-zinc-700/80">
+        <div
+          key={p.id}
+          className="rounded-xl border border-zinc-200/80 p-3 dark:border-zinc-700/80"
+        >
           <label className="mb-2 block text-xs">
             <span className="text-zinc-500">Project name</span>
             <input
@@ -33,7 +36,9 @@ export function ProjectsSection({ resume, onChange }: Props) {
               onChange={(e) => {
                 onChange({
                   ...resume,
-                  projects: resume.projects.map((x) => (x.id === p.id ? { ...x, name: e.target.value } : x)),
+                  projects: resume.projects.map((x) =>
+                    x.id === p.id ? { ...x, name: e.target.value } : x,
+                  ),
                 });
               }}
             />
@@ -62,7 +67,9 @@ export function ProjectsSection({ resume, onChange }: Props) {
                     label={`Bullet ${bi + 1}`}
                     value={b.text}
                     onChange={(text) => {
-                      const bullets = (p.bullets ?? []).map((bb, j) => (j === bi ? { ...bb, text } : bb));
+                      const bullets = (p.bullets ?? []).map((bb, j) =>
+                        j === bi ? { ...bb, text } : bb,
+                      );
                       onChange({
                         ...resume,
                         projects: resume.projects.map((x) =>

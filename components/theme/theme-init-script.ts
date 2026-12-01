@@ -1,0 +1,2 @@
+/** Inlined in layout before paint — keeps flash minimal when stored theme is light or system. */
+export const THEME_INIT_SCRIPT = `(function(){try{var k="resume_tailor_theme";var t=localStorage.getItem(k);var mq=window.matchMedia("(prefers-color-scheme: dark)").matches;var dark=t==="light"?false:t==="system"?mq:true;var d=document.documentElement;d.classList.toggle("dark",dark);}catch(e){document.documentElement.classList.add("dark");}})();`;

@@ -72,9 +72,22 @@ function layout(view: ResumeView, c: LayoutCtx): void {
   heading(c, "Projects", L, t);
   y = t + 18.75;
   view.projects.forEach((proj, i) => {
-    const w = c.text({ x: L.x, y, text: proj.name, size: 9.5, style: "bold", link: proj.link || undefined });
+    const w = c.text({
+      x: L.x,
+      y,
+      text: proj.name,
+      size: 9.5,
+      style: "bold",
+      link: proj.link || undefined,
+    });
     if (proj.link) c.icon("chain", L.x + w + 4, y - 7.2, 7, 7);
-    const r = c.paragraph({ text: proj.description, x: L.x, y: y + 10.5, width: L.w, justify: true });
+    const r = c.paragraph({
+      text: proj.description,
+      x: L.x,
+      y: y + 10.5,
+      width: L.w,
+      justify: true,
+    });
     y = r.next - lh + 17.25;
   });
   c.mark("left", y - 17.25);
@@ -86,12 +99,22 @@ function layout(view: ResumeView, c: LayoutCtx): void {
   view.experience.forEach((exp) => {
     c.text({ x: R.x, y, text: exp.title, size: 9.5, style: "bold" });
     c.text({ x: R.x, y: y + 10.5, text: companyLine(exp), size: 9.5, style: "italic" });
-    c.text({ x: R.x, y: y + 22.5, text: formatDates(exp.startDate, exp.endDate, "numeric"), size: 9.5 });
+    c.text({
+      x: R.x,
+      y: y + 22.5,
+      text: formatDates(exp.startDate, exp.endDate, "numeric"),
+      size: 9.5,
+    });
     let by = y + 33;
     exp.bullets.forEach((b, i) => {
       if (i > 0) by += BULLET_GAP;
       c.dot(R.x + 0.75, by);
-      by = c.paragraph({ text: b.text, x: R.x + BULLET_INDENT, y: by, width: R.w - BULLET_INDENT }).next;
+      by = c.paragraph({
+        text: b.text,
+        x: R.x + BULLET_INDENT,
+        y: by,
+        width: R.w - BULLET_INDENT,
+      }).next;
     });
     y = by - lh + 17.25;
   });

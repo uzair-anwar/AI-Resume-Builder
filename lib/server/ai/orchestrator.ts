@@ -1,10 +1,6 @@
 import "server-only";
 import { isProviderCoolingDown, markProviderCooldown } from "@/lib/ai/cooldown";
-import {
-  isRetryableError,
-  pickNextProvider,
-  shouldStopAttempts,
-} from "@/lib/ai/orchestrator-logic";
+import { pickNextProvider, shouldStopAttempts } from "@/lib/ai/orchestrator-logic";
 import { readProviderEnv } from "@/lib/ai/provider-config";
 import {
   AiProviderError,

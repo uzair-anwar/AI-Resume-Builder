@@ -27,7 +27,12 @@ function fontLabel(page, fontId) {
 
 export async function extractPdf(path, splitX, opts = {}) {
   const data = new Uint8Array(readFileSync(path));
-  const doc = await pdfjs.getDocument({ data, useSystemFonts: false, disableFontFace: true, fontExtraProperties: true }).promise;
+  const doc = await pdfjs.getDocument({
+    data,
+    useSystemFonts: false,
+    disableFontFace: true,
+    fontExtraProperties: true,
+  }).promise;
   const page = await doc.getPage(1);
   const viewport = page.getViewport({ scale: 1 });
   const ops = await page.getOperatorList();
@@ -78,7 +83,8 @@ export async function extractPdf(path, splitX, opts = {}) {
     for (const it of g.items) {
       if (cur && it.x - (cur.x + cur.w) < 60 && it.x - (cur.x + cur.w) > -6) {
         const gap = it.x - (cur.x + cur.w);
-        if (it.font !== cur.font && !cur.font.includes(it.font) && it.str.trim() !== "") cur.font = cur.font + "+" + it.font;
+        if (it.font !== cur.font && !cur.font.includes(it.font) && it.str.trim() !== "")
+          cur.font = cur.font + "+" + it.font;
         const needSpace = gap < -0.5 || gap > it.size * 0.15;
         const sep = needSpace && !cur.str.endsWith(" ") && !it.str.startsWith(" ") ? " " : "";
         cur.runs.push({ str: sep + it.str, font: it.font });
@@ -116,12 +122,12 @@ export async function extractPdf(path, splitX, opts = {}) {
     const fn = ops.fnArray[i];
     const args = ops.argsArray[i];
     if (fn === OPS.save) stack.push({ ctm, fill, stroke, alpha });
-    else if (fn === OPS.restore) ({ ctm, fill, stroke, alpha } = stack.pop() ?? { ctm, fill, stroke, alpha });
+    else if (fn === OPS.restore)
+      ({ ctm, fill, stroke, alpha } = stack.pop() ?? { ctm, fill, stroke, alpha });
     else if (fn === OPS.transform) ctm = mul(ctm, args);
     else if (fn === OPS.setGState) {
       for (const [k, v] of args[0] ?? []) if (k === "ca") alpha = v;
-    }
-    else if (fn === OPS.setFillRGBColor) fill = parseColor(args);
+    } else if (fn === OPS.setFillRGBColor) fill = parseColor(args);
     else if (fn === OPS.setStrokeRGBColor) stroke = parseColor(args);
     else if (fn === OPS.setFillGray) fill = [args[0] * 255, args[0] * 255, args[0] * 255];
     else if (fn === OPS.constructPath) {
@@ -191,5 +197,7 @@ if (process.argv[1] && process.argv[1].endsWith("pdf-extract.mjs")) {
   for (const r of res.rects) console.log(`${r.fill} x=${r.x} y=${r.y} w=${r.w} h=${r.h}`);
   console.log("--- lines");
   for (const l of res.lines)
-    console.log(`y=${String(l.y).padEnd(7)} x=${String(l.x).padEnd(7)} w=${String(l.w).padEnd(7)} ${l.font} ${l.size}  ${l.str.slice(0, 90)}`);
+    console.log(
+      `y=${String(l.y).padEnd(7)} x=${String(l.x).padEnd(7)} w=${String(l.w).padEnd(7)} ${l.font} ${l.size}  ${l.str.slice(0, 90)}`,
+    );
 }

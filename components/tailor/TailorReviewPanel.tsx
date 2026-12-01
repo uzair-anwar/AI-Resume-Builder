@@ -45,8 +45,8 @@ export function TailorReviewPanel({
       <div>
         <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Needs review</h3>
         <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">
-          Successful AI edits are already on your resume. This section only lists fallbacks, layout issues, and
-          optional JD notes.
+          Successful AI edits are already on your resume. This section only lists fallbacks, layout
+          issues, and optional JD notes.
         </p>
       </div>
 
@@ -61,7 +61,8 @@ export function TailorReviewPanel({
       {showLayout ? (
         <div className="rounded-lg border border-rose-200/80 bg-rose-50/60 px-3 py-2 dark:border-rose-900 dark:bg-rose-950/30">
           <p className="text-xs text-rose-800 dark:text-rose-200">
-            This layout overflows by about <strong className="font-medium">{pageOverflowLines}</strong> line
+            This layout overflows by about{" "}
+            <strong className="font-medium">{pageOverflowLines}</strong> line
             {pageOverflowLines === 1 ? "" : "s"}. Shorten copy in Resume Studio or switch template.
           </p>
         </div>
@@ -91,19 +92,25 @@ export function TailorReviewPanel({
                 </p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <div>
-                    <p className="text-[10px] font-medium uppercase tracking-wide text-zinc-500">Master</p>
-                    <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">{c.original}</p>
+                    <p className="text-[10px] font-medium uppercase tracking-wide text-zinc-500">
+                      Master
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+                      {c.original}
+                    </p>
                   </div>
                   <div>
                     <p className="text-[10px] font-medium uppercase tracking-wide text-indigo-600 dark:text-indigo-400">
                       AI suggested
                     </p>
                     {hasAiWording ? (
-                      <p className="mt-1 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200">{c.tailored}</p>
+                      <p className="mt-1 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200">
+                        {c.tailored}
+                      </p>
                     ) : (
                       <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                        AI did not return wording for this project (timeout or provider error). Use the warning above, re-tailor
-                        with fallback enabled, or edit in Studio.
+                        AI did not return wording for this project (timeout or provider error). Use
+                        the warning above, re-tailor with fallback enabled, or edit in Studio.
                       </p>
                     )}
                   </div>

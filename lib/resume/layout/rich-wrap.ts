@@ -31,7 +31,13 @@ export function wrapText(
   return wrapRich(parseRichText(norm), width, size, style, family);
 }
 
-export function lineCount(text: string, width: number, size: number, style: FontStyleKey = "regular", family?: FontFamilyKey): number {
+export function lineCount(
+  text: string,
+  width: number,
+  size: number,
+  style: FontStyleKey = "regular",
+  family?: FontFamilyKey,
+): number {
   return wrapText(text, width, size, style, family).length;
 }
 
@@ -52,10 +58,19 @@ export function wrapAtomicUnits(
     } else line.push(u);
   }
   if (line.length) lines.push(line);
-  return lines.map((l, i) => ({ units: l.map((t) => [{ text: t, style }]), last: i === lines.length - 1 }));
+  return lines.map((l, i) => ({
+    units: l.map((t) => [{ text: t, style }]),
+    last: i === lines.length - 1,
+  }));
 }
 
-function wrapRich(spans: RichSpan[], width: number, size: number, base: FontStyleKey, family?: FontFamilyKey): WrappedLine[] {
+function wrapRich(
+  spans: RichSpan[],
+  width: number,
+  size: number,
+  base: FontStyleKey,
+  family?: FontFamilyKey,
+): WrappedLine[] {
   // Pieces: break opportunities are spaces and positions after a hyphen (glue = no space before).
   const pieces: { runs: Run[]; glue: boolean }[] = [];
   let cur: Run[] = [];
@@ -97,7 +112,9 @@ function wrapRich(spans: RichSpan[], width: number, size: number, base: FontStyl
       units = [p.runs];
       continue;
     }
-    const candidate = p.glue ? [...units.slice(0, -1), [...units[units.length - 1]!, ...p.runs]] : [...units, p.runs];
+    const candidate = p.glue
+      ? [...units.slice(0, -1), [...units[units.length - 1]!, ...p.runs]]
+      : [...units, p.runs];
     if (lineWidth(candidate) <= width + 0.01) units = candidate;
     else {
       lines.push(units);
@@ -107,4 +124,3 @@ function wrapRich(spans: RichSpan[], width: number, size: number, base: FontStyl
   if (units.length) lines.push(units);
   return lines.map((u, i) => ({ units: u, last: i === lines.length - 1 }));
 }
-

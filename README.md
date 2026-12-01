@@ -38,16 +38,16 @@ The app **does not** auto-run AI when you change settings. You click one button 
 
 Highlights from recent development (ATS quality, layout, and UX):
 
-| Area | What changed |
-|------|----------------|
-| **ATS / JD** | Curated JD phrases, taxonomy (`data/tech-taxonomy.json`), exact-phrase weaving, hiring-company filtering, internal scorecard in the UI |
-| **Projects** | Master profile can list **many** projects; each tailor run **selects top 3** by JD relevance and only rewrites those |
-| **One-page PDF** | Sentence-aware trim, bullet “widow” handling, richer 2–3 line bullets before aggressive cuts |
-| **Headline & copy** | Title case, spaces not hyphens in role titles (Forward Deployed), one canonical name per tech (no JS + JavaScript together) |
-| **Experience metrics** | Prompts + post-pass to surface verified counts (APIs, team size, etc.) and diversify bullet verbs |
-| **Cover letter** | One-click variants tied to the same job + tailored resume |
-| **UI** | Mesh background, glass panels, gradient progress, full-width workspace, feature-grouped components |
-| **Repo layout** | Feature folders under `components/*` and `lib/server/{ats,tailor,resume,job,cover-letter}` — see [Folder structure](#folder-structure) |
+| Area                   | What changed                                                                                                                           |
+| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| **ATS / JD**           | Curated JD phrases, taxonomy (`data/tech-taxonomy.json`), exact-phrase weaving, hiring-company filtering, internal scorecard in the UI |
+| **Projects**           | Master profile can list **many** projects; each tailor run **selects top 3** by JD relevance and only rewrites those                   |
+| **One-page PDF**       | Sentence-aware trim, bullet “widow” handling, richer 2–3 line bullets before aggressive cuts                                           |
+| **Headline & copy**    | Title case, spaces not hyphens in role titles (Forward Deployed), one canonical name per tech (no JS + JavaScript together)            |
+| **Experience metrics** | Prompts + post-pass to surface verified counts (APIs, team size, etc.) and diversify bullet verbs                                      |
+| **Cover letter**       | One-click variants tied to the same job + tailored resume                                                                              |
+| **UI**                 | Mesh background, glass panels, gradient progress, full-width workspace, feature-grouped components                                     |
+| **Repo layout**        | Feature folders under `components/*` and `lib/server/{ats,tailor,resume,job,cover-letter}` — see [Folder structure](#folder-structure) |
 
 ---
 
@@ -59,9 +59,9 @@ Highlights from recent development (ATS quality, layout, and UX):
 
 ### 2. Add the job
 
-| Option | What to do |
-|--------|------------|
-| **Job link** | Paste the full URL into **Job URL**. |
+| Option          | What to do                                                                   |
+| --------------- | ---------------------------------------------------------------------------- |
+| **Job link**    | Paste the full URL into **Job URL**.                                         |
 | **Pasted text** | Copy the job description into **Job description** (at least ~50 characters). |
 
 A URL is fetched first when you use **Extract job & tailor resume**; the text box updates when extraction succeeds.
@@ -129,11 +129,11 @@ cp .env.example .env.local
 
 Edit `.env.local` with **at least one** provider (keys are server-only):
 
-| Provider | Environment variables |
-|----------|----------------------|
-| Groq | `GROQ_API_KEY` |
-| OpenRouter | `OPENROUTER_API_KEY` |
-| Google Gemini | `GEMINI_API_KEY` |
+| Provider              | Environment variables                           |
+| --------------------- | ----------------------------------------------- |
+| Groq                  | `GROQ_API_KEY`                                  |
+| OpenRouter            | `OPENROUTER_API_KEY`                            |
+| Google Gemini         | `GEMINI_API_KEY`                                |
 | Cloudflare Workers AI | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` |
 
 Optional: `AI_FALLBACK_ORDER`, `AI_MAX_ELAPSED_MS`, `AI_MAX_ATTEMPTS`.
@@ -190,16 +190,16 @@ scripts/                  # import-path helpers after refactors
 
 **Key entry points**
 
-| Path | Role |
-|------|------|
-| `components/tailor/HomeWorkspace.tsx` | Main UI |
-| `app/resume/studio/page.tsx` | Resume Studio (split editor + live PDF preview) |
-| `lib/server/tailor/tailor-steps/pipeline.ts` | End-to-end tailor pipeline |
-| `lib/server/tailor/tailoring-workspace.ts` | Master profile + top-3 project slice per JD |
-| `lib/server/ats/analyze-job.ts` | JD analysis + line budgets |
-| `lib/client/session/session-result.ts` | Browser cache of last tailor run |
-| `data/resumes/index.json` | Registry of master resumes (id, label, template, role families) |
-| `data/resumes/<id>/master.json` | Content of one master resume (facts, skills, projects) — layout lives in `lib/resume/templates/` |
+| Path                                         | Role                                                                                             |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `components/tailor/HomeWorkspace.tsx`        | Main UI                                                                                          |
+| `app/resume/studio/page.tsx`                 | Resume Studio (split editor + live PDF preview)                                                  |
+| `lib/server/tailor/tailor-steps/pipeline.ts` | End-to-end tailor pipeline                                                                       |
+| `lib/server/tailor/tailoring-workspace.ts`   | Master profile + top-3 project slice per JD                                                      |
+| `lib/server/ats/analyze-job.ts`              | JD analysis + line budgets                                                                       |
+| `lib/client/session/session-result.ts`       | Browser cache of last tailor run                                                                 |
+| `data/resumes/index.json`                    | Registry of master resumes (id, label, template, role families)                                  |
+| `data/resumes/<id>/master.json`              | Content of one master resume (facts, skills, projects) — layout lives in `lib/resume/templates/` |
 
 ---
 
@@ -210,6 +210,7 @@ Ideas that fit the current architecture but are not fully built yet:
 - **Resume Studio** — After tailoring, use **Edit resume** or go to [`/resume/studio`](app/resume/studio/page.tsx) for a full-height split layout: content/design sidebar, live PDF preview, undo/redo, template picker, and export. Edits sync back to the home page via `localStorage` session cache.
 
 **Resume Studio quick check:** (1) Tailor a resume on `/`. (2) Click **Edit resume**. (3) Change summary text — preview updates without scrolling the home page. (4) **← Tailor** — home preview and outreach email reflect the new copy. (5) Export PDF from the studio bar matches the preview.
+
 - **UI** — Light/dark theme toggle (today follows system); click-to-edit on preview (future).
 - **Projects** — Optional AI tie-break when two projects score similarly; manual pin/exclude projects per application.
 - **ATS** — Export Jobscan-style checklist; optional “target score” hints without changing core scoring math.

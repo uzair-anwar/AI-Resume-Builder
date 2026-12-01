@@ -47,7 +47,9 @@ const body = lines.filter((l) => l.size >= 2);
 
 const paras = [];
 for (const col of [0, 1]) {
-  const L = body.filter((l) => (l.x < SP - 0.5 ? 0 : 1) === col).sort((a, b) => a.y - b.y || a.x - b.x);
+  const L = body
+    .filter((l) => (l.x < SP - 0.5 ? 0 : 1) === col)
+    .sort((a, b) => a.y - b.y || a.x - b.x);
   const minX = Math.min(...L.map((l) => l.x));
   let cur = null;
   let prev = null;
@@ -60,27 +62,63 @@ for (const col of [0, 1]) {
     }
     const heading = /Bold/.test(l.font) && l.size >= 9.9 && !/\+/.test(l.font);
     const pitch = prev ? l.y - prev.y : 0;
-    const sameStyle = prev && prev.size === l.size && (prev.font === l.font || (prev.font.includes("+") && !l.font.includes("+")));
+    const sameStyle =
+      prev &&
+      prev.size === l.size &&
+      (prev.font === l.font || (prev.font.includes("+") && !l.font.includes("+")));
     const isDate = /^(?:\d{2}\/\d{4}|[A-Z][a-z]{2} \d{4}) – /.test(l.str);
     const continues =
-      cur && !isDate && !isBullet && !heading && sameStyle && Math.abs(l.x - prev.x) < 1.5 && pitch > 0 && pitch < 12.6 && !cur.isHeading && cur.kind !== "single";
+      cur &&
+      !isDate &&
+      !isBullet &&
+      !heading &&
+      sameStyle &&
+      Math.abs(l.x - prev.x) < 1.5 &&
+      pitch > 0 &&
+      pitch < 12.6 &&
+      !cur.isHeading &&
+      cur.kind !== "single";
     if (continues) {
-      cur.text = (cur.text + (/-$/.test(cur.text) ? "" : " ") + l.mk).replace(/\*\* \*\*/g, " ").replace(/([^*])\* \*([^*])/g, "$1 $2");
+      cur.text = (cur.text + (/-$/.test(cur.text) ? "" : " ") + l.mk)
+        .replace(/\*\* \*\*/g, " ")
+        .replace(/([^*])\* \*([^*])/g, "$1 $2");
       cur.lines++;
       cur.lineTexts.push(l.str);
     } else {
       if (cur) paras.push(cur);
-      cur = { col, y: l.y, x: l.x, font: l.font, size: l.size, bullet: isBullet, isHeading: heading, text: l.mk, lines: 1, w: l.w, lineTexts: [l.str] };
+      cur = {
+        col,
+        y: l.y,
+        x: l.x,
+        font: l.font,
+        size: l.size,
+        bullet: isBullet,
+        isHeading: heading,
+        text: l.mk,
+        lines: 1,
+        w: l.w,
+        lineTexts: [l.str],
+      };
     }
     prev = l;
   }
   if (cur) paras.push(cur);
 }
-const short = (f) => f.replace(/CrimsonText|SourceSansPro|PTSerif|Alegreya|Jost/g, (m) => ({ CrimsonText: "Cr", SourceSansPro: "Ss", PTSerif: "Pt", Alegreya: "Al", Jost: "Jo" })[m]).replace("-Regular", "");
-if (args.includes("--json")) writeFileSync(args[args.indexOf("--json") + 1], JSON.stringify(paras, null, 1));
+const short = (f) =>
+  f
+    .replace(
+      /CrimsonText|SourceSansPro|PTSerif|Alegreya|Jost/g,
+      (m) =>
+        ({ CrimsonText: "Cr", SourceSansPro: "Ss", PTSerif: "Pt", Alegreya: "Al", Jost: "Jo" })[m],
+    )
+    .replace("-Regular", "");
+if (args.includes("--json"))
+  writeFileSync(args[args.indexOf("--json") + 1], JSON.stringify(paras, null, 1));
 for (const col of [0, 1]) {
   console.log(`===== COLUMN ${col}`);
   for (const p of paras.filter((q) => q.col === col)) {
-    console.log(`${String(p.y).padStart(7)} ${p.isHeading ? "H" : p.bullet ? "•" : " "} ${short(p.font).padEnd(12)} ${String(p.size).padEnd(5)}${p.text}`);
+    console.log(
+      `${String(p.y).padStart(7)} ${p.isHeading ? "H" : p.bullet ? "•" : " "} ${short(p.font).padEnd(12)} ${String(p.size).padEnd(5)}${p.text}`,
+    );
   }
 }

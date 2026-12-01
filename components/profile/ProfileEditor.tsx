@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { PageLoader } from "@/components/ui/PageLoader";
 import { SectionCard } from "@/components/ui/SectionCard";
 import type { MasterResume } from "@/lib/schemas/resume";
@@ -63,7 +63,8 @@ export function ProfileEditor() {
       list.push({
         id,
         name: attestName.trim(),
-        categoryId: master?.skillCategories.find((c) => c.role === "languages")?.id ?? "cat-languages",
+        categoryId:
+          master?.skillCategories.find((c) => c.role === "languages")?.id ?? "cat-languages",
         level: attestLevel,
       });
       setJsonText(JSON.stringify({ ...parsed, attestedSkills: list }, null, 2));
@@ -77,16 +78,21 @@ export function ProfileEditor() {
 
   return (
     <div className="page-gutter mx-auto w-full max-w-5xl space-y-6 py-6">
-      <header className="space-y-2">
-        <p className="section-label">Settings</p>
-        <h1 className="text-3xl font-bold tracking-tight">
-          <span className="text-gradient">Profile</span>
-        </h1>
-        <p className="text-sm text-zinc-600 dark:text-zinc-400">
-          Master resumes live server-side in{" "}
-          <code className="rounded bg-zinc-200/60 px-1 dark:bg-zinc-800">data/resumes/&lt;id&gt;/master.json</code>.
-          Overrides are stored per master in your browser only.
-        </p>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="space-y-2">
+          <p className="section-label">Settings</p>
+          <h1 className="text-3xl font-bold tracking-tight">
+            <span className="text-gradient">Profile</span>
+          </h1>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            Master resumes live server-side in{" "}
+            <code className="rounded bg-zinc-200/60 px-1 dark:bg-zinc-800">
+              data/resumes/&lt;id&gt;/master.json
+            </code>
+            . Overrides are stored per master in your browser only.
+          </p>
+        </div>
+        <ThemeToggle className="shrink-0" />
       </header>
 
       <SectionCard title="Master resume" subtitle="Overrides below apply to the selected master.">
@@ -105,8 +111,8 @@ export function ProfileEditor() {
           </select>
         </label>
         <p className="mt-2 text-xs text-zinc-500">
-          {masters.find((m) => m.id === masterId)?.description ?? ""} · {master.skills.length} skills ·{" "}
-          {master.experience.length} roles · {master.projects.length} projects
+          {masters.find((m) => m.id === masterId)?.description ?? ""} · {master.skills.length}{" "}
+          skills · {master.experience.length} roles · {master.projects.length} projects
         </p>
       </SectionCard>
 
@@ -131,50 +137,41 @@ export function ProfileEditor() {
             <option value="proficient">Proficient</option>
             <option value="expert">Expert</option>
           </select>
-          <button
-            type="button"
-            className="btn-primary !text-sm"
-            onClick={addAttestedSkill}
-          >
+          <button type="button" className="btn-primary !text-sm" onClick={addAttestedSkill}>
             Add
           </button>
         </div>
       </SectionCard>
 
       <SectionCard title="Override JSON" subtitle="Import/export browser-only profile overrides.">
-      <label className="block text-sm font-medium">
-        <textarea
-          className="input-field font-mono text-xs"
-          rows={16}
-          value={jsonText}
-          onChange={(e) => setJsonText(e.target.value)}
-        />
-      </label>
-      <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={save}
-          className="btn-primary"
-        >
-          Save override
-        </button>
-        <button
-          type="button"
-          className="btn-ghost"
-          onClick={() => {
-            saveProfileOverride(null, masterId);
-            setJsonText(JSON.stringify({ attestedSkills: [] }, null, 2));
-            setMessage("Cleared override.");
-          }}
-        >
-          Clear override
-        </button>
-      </div>
-      {message ? <p className="text-sm text-emerald-600 dark:text-emerald-400">{message}</p> : null}
+        <label className="block text-sm font-medium">
+          <textarea
+            className="input-field font-mono text-xs"
+            rows={16}
+            value={jsonText}
+            onChange={(e) => setJsonText(e.target.value)}
+          />
+        </label>
+        <div className="flex gap-3">
+          <button type="button" onClick={save} className="btn-primary">
+            Save override
+          </button>
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => {
+              saveProfileOverride(null, masterId);
+              setJsonText(JSON.stringify({ attestedSkills: [] }, null, 2));
+              setMessage("Cleared override.");
+            }}
+          >
+            Clear override
+          </button>
+        </div>
+        {message ? (
+          <p className="text-sm text-emerald-600 dark:text-emerald-400">{message}</p>
+        ) : null}
       </SectionCard>
-      <Link href="/" className="btn-ghost inline-flex">
-        ← Back to tailor
-      </Link>
     </div>
   );
 }

@@ -18,10 +18,7 @@ export const CoverLetterRequestSchema = z.object({
   tailoredResume: ResumeViewSchema.optional(),
   provider: z.enum(["auto", "groq", "openrouter", "gemini", "cloudflare"]).optional(),
   providerModels: z
-    .record(
-      z.enum(["groq", "openrouter", "gemini", "cloudflare"]),
-      z.string().max(200),
-    )
+    .record(z.enum(["groq", "openrouter", "gemini", "cloudflare"]), z.string().max(200))
     .optional(),
   allowProviderFallback: z.boolean().optional(),
   profileOverride: z.record(z.string(), z.unknown()).optional(),

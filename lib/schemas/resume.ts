@@ -127,7 +127,9 @@ export const ResumeViewSchema = z.object({
       /** One-line subtitle shown under the project name (bullet-style templates). */
       tagline: z.string().optional(),
       /** Bullet form of the project (bullet-style templates). Falls back to `description`. */
-      bullets: z.array(z.object({ text: z.string(), sourceFactIds: z.array(z.string()) })).optional(),
+      bullets: z
+        .array(z.object({ text: z.string(), sourceFactIds: z.array(z.string()) }))
+        .optional(),
       sourceFactIds: z.array(z.string()),
     }),
   ),

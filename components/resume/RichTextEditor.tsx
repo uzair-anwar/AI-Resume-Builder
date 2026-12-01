@@ -12,7 +12,14 @@ type Props = {
   "aria-label"?: string;
 };
 
-export function RichTextEditor({ value, onChange, rows = 3, className, mono, "aria-label": ariaLabel }: Props) {
+export function RichTextEditor({
+  value,
+  onChange,
+  rows = 3,
+  className,
+  mono,
+  "aria-label": ariaLabel,
+}: Props) {
   const editorRef = useRef<HTMLDivElement>(null);
   const focusedRef = useRef(false);
   const minH = Math.max(48, rows * 24);

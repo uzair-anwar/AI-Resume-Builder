@@ -39,10 +39,7 @@ export function smtpConfigured(): boolean {
 }
 
 function plainToHtml(plain: string): string {
-  const escaped = plain
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;");
+  const escaped = plain.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return escaped.replace(/\n/g, "<br>\n");
 }
 

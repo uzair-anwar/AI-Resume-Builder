@@ -27,13 +27,7 @@ function spanStyle(span: RichSpan, base: BodyStyle) {
   } as const;
 }
 
-export function RichInlineText({
-  text,
-  baseStyle,
-}: {
-  text: string;
-  baseStyle: BodyStyle;
-}) {
+export function RichInlineText({ text, baseStyle }: { text: string; baseStyle: BodyStyle }) {
   const spans = parseRichText(text);
   if (!spans.length) return null;
   return (
@@ -47,7 +41,11 @@ export function RichInlineText({
   );
 }
 
-const justifyRow = { flexDirection: "row" as const, justifyContent: "space-between" as const, height: LINE_HEIGHT_BODY };
+const justifyRow = {
+  flexDirection: "row" as const,
+  justifyContent: "space-between" as const,
+  height: LINE_HEIGHT_BODY,
+};
 const lineBox = { height: LINE_HEIGHT_BODY };
 
 export function RichParagraph({
@@ -67,22 +65,28 @@ export function RichParagraph({
   if (!plain.trim()) return null;
 
   if (!fontsLoaded()) {
-    return (
-      <Text style={{ fontSize: bodyStyle.fontSize, marginLeft: indent }}>{plain}</Text>
-    );
+    return <Text style={{ fontSize: bodyStyle.fontSize, marginLeft: indent }}>{plain}</Text>;
   }
 
   const spans = parseRichText(text);
   const lines = breakLines(plain, width, bodyStyle.fontSize, "regular");
-  let offset = 0;
+  const lineRuns = lines.reduce<{ line: (typeof lines)[number]; start: number; end: number }[]>(
+    (acc, line) => {
+      const start =
+        acc.length === 0
+          ? 0
+          : acc[acc.length - 1]!.end + (acc[acc.length - 1]!.line.last ? 0 : 1);
+      const end = start + line.text.length;
+      acc.push({ line, start, end });
+      return acc;
+    },
+    [],
+  );
 
   return (
     <View style={{ marginLeft: indent, width }}>
-      {lines.map((line, i) => {
-        const start = offset;
-        const end = start + line.text.length;
+      {lineRuns.map(({ line, start, end }, i) => {
         const lineSpans = sliceRichSpans(spans, start, end);
-        offset = end + (line.last ? 0 : 1);
         const content =
           lineSpans.length > 0 ? (
             <Text style={{ fontSize: bodyStyle.fontSize }}>

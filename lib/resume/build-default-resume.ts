@@ -13,7 +13,12 @@ export function buildDefaultResumeView(resume: MasterResume): ResumeView {
       bulletStyle: catDef.get(s.categoryId)?.bulletStyle,
       items: [],
     };
-    bucket.items.push({ id: s.id, name: s.name, userAttested: s.userAttested, breakAfter: s.breakAfter });
+    bucket.items.push({
+      id: s.id,
+      name: s.name,
+      userAttested: s.userAttested,
+      breakAfter: s.breakAfter,
+    });
     byCat.set(s.categoryId, bucket);
   }
 

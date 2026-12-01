@@ -28,13 +28,7 @@ export interface TailoringAiProvider {
   completeStructured(options: StructuredChatOptions): Promise<AiCallResult>;
 }
 
-export type AiErrorCode =
-  | "RATE_LIMIT"
-  | "TIMEOUT"
-  | "API"
-  | "PARSE"
-  | "AUTH"
-  | "INVALID_REQUEST";
+export type AiErrorCode = "RATE_LIMIT" | "TIMEOUT" | "API" | "PARSE" | "AUTH" | "INVALID_REQUEST";
 
 export class AiProviderError extends Error {
   constructor(

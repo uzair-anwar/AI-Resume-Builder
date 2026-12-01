@@ -77,10 +77,7 @@ export function inferRoleTitleFromJdContent(
   const javaBackend = /\b(java|spring boot|spring)\b/.test(hay);
   const reactFront = /\breact(\s+js)?\b/.test(hay);
   const explicitSplit =
-    javaBackend &&
-    reactFront &&
-    /\bbackend\b/.test(hay) &&
-    /\bfrontend\b/.test(hay);
+    javaBackend && reactFront && /\bbackend\b/.test(hay) && /\bfrontend\b/.test(hay);
 
   if (fullStackPhrase || explicitSplit) {
     return compactRoleTitle(`${prefix}Full Stack Engineer`);

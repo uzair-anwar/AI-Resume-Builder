@@ -1,4 +1,18 @@
-const SMALL_WORDS = new Set(["a", "an", "the", "and", "or", "for", "in", "on", "at", "to", "of", "with", "by"]);
+const SMALL_WORDS = new Set([
+  "a",
+  "an",
+  "the",
+  "and",
+  "or",
+  "for",
+  "in",
+  "on",
+  "at",
+  "to",
+  "of",
+  "with",
+  "by",
+]);
 
 /** Role titles use spaces, not hyphens: Forward Deployed Engineer, Full Stack Developer. */
 const ROLE_HYPHEN = /\b([A-Za-z]{2,})-([A-Za-z]{2,})\b/g;

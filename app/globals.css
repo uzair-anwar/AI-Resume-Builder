@@ -1,16 +1,19 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #f4f6fb;
+  --background: #e9eef9;
   --foreground: #0f172a;
-  --card: rgba(255, 255, 255, 0.72);
-  --card-border: rgba(15, 23, 42, 0.08);
+  --card: rgba(255, 255, 255, 0.58);
+  --card-border: rgba(79, 70, 229, 0.12);
   --accent: #4f46e5;
-  --accent-soft: #818cf8;
-  --accent-glow: rgba(79, 70, 229, 0.35);
-  --mesh-1: #e0e7ff;
-  --mesh-2: #dbeafe;
-  --mesh-3: #ede9fe;
+  --accent-soft: #6366f1;
+  --accent-glow: rgba(79, 70, 229, 0.28);
+  --mesh-1: #c7d2fe;
+  --mesh-2: #bfdbfe;
+  --mesh-3: #ddd6fe;
+  --field-bg: rgba(255, 255, 255, 0.82);
 }
 
 @theme inline {
@@ -20,19 +23,18 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #070b14;
-    --foreground: #e8edf7;
-    --card: rgba(15, 23, 42, 0.55);
-    --card-border: rgba(148, 163, 184, 0.12);
-    --accent: #818cf8;
-    --accent-soft: #a5b4fc;
-    --accent-glow: rgba(129, 140, 248, 0.25);
-    --mesh-1: #1e1b4b;
-    --mesh-2: #0f172a;
-    --mesh-3: #172554;
-  }
+.dark {
+  --background: #070b14;
+  --foreground: #e8edf7;
+  --card: rgba(15, 23, 42, 0.55);
+  --card-border: rgba(148, 163, 184, 0.12);
+  --accent: #818cf8;
+  --accent-soft: #a5b4fc;
+  --accent-glow: rgba(129, 140, 248, 0.25);
+  --mesh-1: #1e1b4b;
+  --mesh-2: #0f172a;
+  --mesh-3: #172554;
+  --field-bg: rgba(15, 23, 42, 0.65);
 }
 
 body {
@@ -74,35 +76,36 @@ body {
 
 .app-grid {
   background-image:
-    linear-gradient(rgba(99, 102, 241, 0.04) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(99, 102, 241, 0.04) 1px, transparent 1px);
+    linear-gradient(rgba(79, 70, 229, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(79, 70, 229, 0.07) 1px, transparent 1px);
   background-size: 48px 48px;
   mask-image: radial-gradient(ellipse 85% 70% at 50% 30%, black 20%, transparent 75%);
 }
 
-@media (prefers-color-scheme: dark) {
-  .app-grid {
-    background-image:
-      linear-gradient(rgba(129, 140, 248, 0.06) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(129, 140, 248, 0.06) 1px, transparent 1px);
-  }
+.dark .app-grid {
+  background-image:
+    linear-gradient(rgba(129, 140, 248, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(129, 140, 248, 0.06) 1px, transparent 1px);
 }
 
 .glass-panel {
-  background: var(--card);
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--card) 92%, var(--mesh-1)) 0%,
+    var(--card) 55%,
+    color-mix(in srgb, var(--card) 90%, var(--mesh-3)) 100%
+  );
   border: 1px solid var(--card-border);
   box-shadow:
     0 1px 2px rgba(15, 23, 42, 0.04),
-    0 12px 40px -16px rgba(79, 70, 229, 0.12);
+    0 12px 40px -16px rgba(79, 70, 229, 0.18);
   backdrop-filter: blur(12px);
 }
 
-@media (prefers-color-scheme: dark) {
-  .glass-panel {
-    box-shadow:
-      0 1px 0 rgba(255, 255, 255, 0.04) inset,
-      0 16px 48px -20px rgba(0, 0, 0, 0.65);
-  }
+.dark .glass-panel {
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 16px 48px -20px rgba(0, 0, 0, 0.65);
 }
 
 .text-gradient {
@@ -117,7 +120,8 @@ body {
   margin-top: 0.375rem;
   border-radius: 0.625rem;
   border: 1px solid var(--card-border);
-  background: rgba(255, 255, 255, 0.65);
+  background-color: var(--field-bg);
+  color: var(--foreground);
   padding: 0.5rem 0.75rem;
   font-size: 0.875rem;
   line-height: 1.25rem;
@@ -132,19 +136,15 @@ body {
   box-shadow: 0 0 0 3px var(--accent-glow);
 }
 
-@media (prefers-color-scheme: dark) {
-  .input-field {
-    background: rgba(15, 23, 42, 0.65);
-  }
-}
-
-/* Native <select> with the same surface as .input-field; chevron inset from the right edge */
+/* Native <select> — do not use background shorthand on .input-field or it wipes the chevron */
 .select-field {
   appearance: none;
+  -webkit-appearance: none;
   cursor: pointer;
   padding-right: 2.35rem;
+  background-color: var(--field-bg);
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' stroke='%2364748b' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
+  background-repeat: no-repeat !important;
   background-position: right 0.85rem center;
   background-size: 0.75rem;
 }
@@ -154,10 +154,9 @@ body {
   opacity: 0.55;
 }
 
-@media (prefers-color-scheme: dark) {
-  .select-field {
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  }
+.dark .select-field {
+  background-color: var(--field-bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none'%3E%3Cpath d='M2.5 4.5L6 8l3.5-3.5' stroke='%2394a3b8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 .btn-primary {
@@ -200,6 +199,35 @@ body {
 
 .btn-ghost:hover {
   background: rgba(99, 102, 241, 0.08);
+}
+
+.dark .btn-ghost:hover {
+  background: rgba(129, 140, 248, 0.12);
+}
+
+.theme-icon-btn {
+  display: inline-flex;
+  height: 2.5rem;
+  width: 2.5rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  border: 1px solid var(--card-border);
+  background: var(--card);
+  color: var(--foreground);
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.theme-icon-btn:hover {
+  background: rgba(99, 102, 241, 0.1);
+  border-color: var(--accent-soft);
+}
+
+.dark .theme-icon-btn:hover {
+  background: rgba(129, 140, 248, 0.14);
 }
 
 .section-label {
@@ -292,10 +320,8 @@ body {
   color: rgb(63 63 70);
 }
 
-@media (prefers-color-scheme: dark) {
-  .rich-editor [data-rich="small"] {
-    color: rgb(161 161 170);
-  }
+.dark .rich-editor [data-rich="small"] {
+  color: rgb(161 161 170);
 }
 
 .rich-editor ul {

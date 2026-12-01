@@ -1,12 +1,7 @@
 import type { JobAnalysis } from "@/lib/schemas/tailoring";
 
 function ScoreBar({ label, score }: { label: string; score: number }) {
-  const color =
-    score >= 75
-      ? "bg-emerald-500"
-      : score >= 50
-        ? "bg-amber-500"
-        : "bg-rose-500";
+  const color = score >= 75 ? "bg-emerald-500" : score >= 50 ? "bg-amber-500" : "bg-rose-500";
   return (
     <div className="space-y-1">
       <div className="flex justify-between text-xs">
@@ -25,8 +20,7 @@ export function JdTermChips({ analysis }: { analysis: JobAnalysis }) {
   const covered = coverage.matched + coverage.related;
   const score = atsScorecard?.tailoredScore;
   const baseScore = atsScorecard?.baselineScore;
-  const delta =
-    score !== undefined && baseScore !== undefined ? Math.max(0, score - baseScore) : 0;
+  const delta = score !== undefined && baseScore !== undefined ? Math.max(0, score - baseScore) : 0;
 
   return (
     <div className="glass-panel space-y-3 rounded-2xl p-5 sm:p-6">

@@ -22,7 +22,10 @@ export function extractCuratedJdTerms(jobText: string): ExtractedJdTerm[] {
   }
 
   const patterns: { re: RegExp; canonical: string; surface?: string }[] = [
-    { re: /\bbackend\s+software\s+engineering(?:\s+experience)?\b/gi, canonical: "Backend Software Engineering" },
+    {
+      re: /\bbackend\s+software\s+engineering(?:\s+experience)?\b/gi,
+      canonical: "Backend Software Engineering",
+    },
     { re: /\bmachine\s+learning\s+models?\b/gi, canonical: "Machine Learning Models" },
     { re: /\b(?:ML\s*Ops|MLOps)\b/gi, canonical: "ML Ops", surface: "ML Ops" },
     { re: /\binfrastructure\s+integration\b/gi, canonical: "Infrastructure Integration" },
@@ -44,7 +47,10 @@ export function extractCuratedJdTerms(jobText: string): ExtractedJdTerm[] {
     { re: /\bchalk\s+infrastructure\b/gi, canonical: "Chalk Infrastructure" },
     { re: /\brust[- ]speed\b/gi, canonical: "Rust" },
     { re: /\bwith\s+rust\b/gi, canonical: "Rust" },
-    { re: /\bmachine\s+learning\s+infrastructure\b/gi, canonical: "Machine Learning Infrastructure" },
+    {
+      re: /\bmachine\s+learning\s+infrastructure\b/gi,
+      canonical: "Machine Learning Infrastructure",
+    },
     { re: /\bcustomer[- ]facing\b/gi, canonical: "Customer-Facing", surface: "customer-facing" },
     { re: /\bcollaboration\s+with\s+sales\b/gi, canonical: "Collaboration With Sales" },
     { re: /\btechnical\s+point\s+of\s+contact\b/gi, canonical: "Technical Point of Contact" },

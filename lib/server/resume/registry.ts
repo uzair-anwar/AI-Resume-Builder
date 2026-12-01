@@ -1,7 +1,12 @@
 import "server-only";
 import { readFileSync } from "fs";
 import path from "path";
-import { MasterIndexSchema, type MasterEntry, type MasterIndex, type MasterOption } from "@/lib/schemas/masters";
+import {
+  MasterIndexSchema,
+  type MasterEntry,
+  type MasterIndex,
+  type MasterOption,
+} from "@/lib/schemas/masters";
 import { MasterResumeSchema, type MasterResume } from "@/lib/schemas/resume";
 import { dedupeSkills } from "@/lib/skills/dedupe-skills";
 const DIR = path.join(process.cwd(), "data", "resumes");

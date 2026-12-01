@@ -61,8 +61,7 @@ export function selectProjectIdsForJob(
     return resume.projects.map((p) => p.id);
   }
   const ranked = [...resume.projects].sort(
-    (a, b) =>
-      scoreProjectForJob(b, jobText, analysis) - scoreProjectForJob(a, jobText, analysis),
+    (a, b) => scoreProjectForJob(b, jobText, analysis) - scoreProjectForJob(a, jobText, analysis),
   );
   return ranked.slice(0, RESUME_MAX_PROJECTS).map((p) => p.id);
 }
@@ -103,8 +102,6 @@ export function limitTailoringProjects(
   const ids = new Set(resolveProjectIdsForResume(resume, analysis));
   const projects = data.projects.filter((p) => ids.has(p.projectId));
   const order = [...ids];
-  projects.sort(
-    (a, b) => order.indexOf(a.projectId) - order.indexOf(b.projectId),
-  );
+  projects.sort((a, b) => order.indexOf(a.projectId) - order.indexOf(b.projectId));
   return { ...data, projects };
 }

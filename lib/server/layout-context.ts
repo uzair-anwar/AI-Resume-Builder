@@ -1,6 +1,10 @@
 import "server-only";
 import { AsyncLocalStorage } from "node:async_hooks";
-import { DEFAULT_PROFILE, setProfileProvider, type LayoutProfile } from "@/lib/resume/layout/profile";
+import {
+  DEFAULT_PROFILE,
+  setProfileProvider,
+  type LayoutProfile,
+} from "@/lib/resume/layout/profile";
 import { getTemplate } from "@/lib/resume/templates/registry";
 import { getMasterEntry } from "@/lib/server/resume/registry";
 import "@/lib/server/layout-fonts";

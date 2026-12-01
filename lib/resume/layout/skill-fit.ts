@@ -6,7 +6,11 @@ import { buildSkillInputs } from "@/lib/skills/skill-inputs";
 import { activeProfile } from "./profile";
 
 /** Resume view whose skills block shows exactly `selectedIds` (in the given category order). */
-function viewWithSkills(resume: MasterResume, selectedIds: string[], categoryOrder: string[]): ResumeView {
+function viewWithSkills(
+  resume: MasterResume,
+  selectedIds: string[],
+  categoryOrder: string[],
+): ResumeView {
   const base = buildDefaultResumeView(resume);
   const skills = buildSkillInputs(resume, selectedIds, categoryOrder).map((cat) => {
     const def = resume.skillCategories.find((c) => c.id === cat.categoryId)!;
@@ -17,7 +21,12 @@ function viewWithSkills(resume: MasterResume, selectedIds: string[], categoryOrd
       bulletStyle: def.bulletStyle,
       items: cat.skillIds.map((id, i) => {
         const s = resume.skills.find((x) => x.id === id)!;
-        return { id: s.id, name: s.name, userAttested: s.userAttested, ...(cat.breaks?.[i] ? { breakAfter: true } : {}) };
+        return {
+          id: s.id,
+          name: s.name,
+          userAttested: s.userAttested,
+          ...(cat.breaks?.[i] ? { breakAfter: true } : {}),
+        };
       }),
     };
   });
@@ -32,7 +41,10 @@ export function createSkillsFitCheck(resume: MasterResume, categoryOrder: string
   const template = getTemplate(activeProfile().templateId);
   // The baseline is the master's own skills (JD-injected `expansion-*` skills are extras).
   const all = resume.skills.filter((s) => !s.id.startsWith("expansion-")).map((s) => s.id);
-  const baseline = Math.max(0, layoutResume(viewWithSkills(resume, all, categoryOrder), template).overflow);
+  const baseline = Math.max(
+    0,
+    layoutResume(viewWithSkills(resume, all, categoryOrder), template).overflow,
+  );
   const cache = new Map<string, number>();
   return (ids: string[]): number => {
     const key = ids.join("|");

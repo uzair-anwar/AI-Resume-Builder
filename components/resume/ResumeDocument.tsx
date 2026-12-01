@@ -36,15 +36,13 @@ function TextOp({ op }: { op: Extract<Op, { t: "text" }> }) {
     textDecoration: "none" as const,
   };
   const content =
-    op.runs.length === 1 ? (
-      op.runs[0]!.text
-    ) : (
-      op.runs.map((r, i) => (
-        <Text key={i} style={{ fontWeight: weight(r.style), fontStyle: fstyle(r.style) }}>
-          {r.text}
-        </Text>
-      ))
-    );
+    op.runs.length === 1
+      ? op.runs[0]!.text
+      : op.runs.map((r, i) => (
+          <Text key={i} style={{ fontWeight: weight(r.style), fontStyle: fstyle(r.style) }}>
+            {r.text}
+          </Text>
+        ));
   return (
     <Text style={style} wrap={false}>
       {op.link ? (
@@ -94,9 +92,11 @@ export function ResumeDocument({ resume, templateId }: Props) {
         size={{ width: page.width, height: page.height }}
         style={{ backgroundColor: page.background ?? "#ffffff" }}
       >
-        {ops.filter((op) => op.y < page.height).map((op, i) => (
-          <OpView key={i} op={op} />
-        ))}
+        {ops
+          .filter((op) => op.y < page.height)
+          .map((op, i) => (
+            <OpView key={i} op={op} />
+          ))}
       </Page>
     </Document>
   );

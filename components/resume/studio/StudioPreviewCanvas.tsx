@@ -7,17 +7,14 @@ import { ResumeDocument } from "@/components/resume/ResumeDocument";
 import { layoutResume } from "@/lib/resume/engine/layout";
 import { getTemplate } from "@/lib/resume/templates/registry";
 
-const PDFViewer = dynamic(
-  () => import("@react-pdf/renderer").then((m) => m.PDFViewer),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-full min-h-[320px] items-center justify-center text-sm text-zinc-500">
-        Loading preview…
-      </div>
-    ),
-  },
-);
+const PDFViewer = dynamic(() => import("@react-pdf/renderer").then((m) => m.PDFViewer), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-full min-h-[320px] items-center justify-center text-sm text-zinc-500">
+      Loading preview…
+    </div>
+  ),
+});
 
 type Props = {
   resume: ResumeView;
@@ -30,10 +27,7 @@ export function StudioPreviewCanvas({ resume, templateId, zoomPercent, fontsRead
   const [previewResume, setPreviewResume] = useState(resume);
   const spec = getTemplate(templateId);
   const page = spec.page;
-  const overflowPt = useMemo(
-    () => layoutResume(resume, spec).overflow,
-    [resume, spec],
-  );
+  const overflowPt = useMemo(() => layoutResume(resume, spec).overflow, [resume, spec]);
 
   useEffect(() => {
     const t = setTimeout(() => setPreviewResume(resume), 280);
@@ -50,8 +44,7 @@ export function StudioPreviewCanvas({ resume, templateId, zoomPercent, fontsRead
     <div
       className="studio-dot-grid relative flex h-full min-h-0 flex-1 flex-col overflow-auto bg-zinc-100 p-6 dark:bg-zinc-900"
       style={{
-        backgroundImage:
-          "radial-gradient(circle, rgb(161 161 170 / 0.35) 1px, transparent 1px)",
+        backgroundImage: "radial-gradient(circle, rgb(161 161 170 / 0.35) 1px, transparent 1px)",
         backgroundSize: "16px 16px",
       }}
     >

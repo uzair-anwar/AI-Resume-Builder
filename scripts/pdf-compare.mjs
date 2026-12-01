@@ -15,9 +15,13 @@ const flag = (name, fallback) => {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : fallback;
 };
-const [refPath, genPath] = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
+const [refPath, genPath] = args.filter(
+  (a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"),
+);
 if (!refPath || !genPath) {
-  console.error("usage: pdf-compare.mjs reference.pdf generated.pdf [--split X] [--tol 0.6] [--max 40]");
+  console.error(
+    "usage: pdf-compare.mjs reference.pdf generated.pdf [--split X] [--tol 0.6] [--max 40]",
+  );
   process.exit(2);
 }
 const split = flag("--split") ? Number(flag("--split")) : undefined;
@@ -64,7 +68,8 @@ export function compareExtractions(ref, gen, opts = {}) {
     const bad = [];
     if (Math.abs(dx) > t) bad.push(`dx=${dx.toFixed(2)}`);
     if (Math.abs(dy) > t) bad.push(`dy=${dy.toFixed(2)}`);
-    if (Math.abs(best.w - r.w) > Math.max(t, r.w * 0.01)) bad.push(`dw=${(best.w - r.w).toFixed(2)}`);
+    if (Math.abs(best.w - r.w) > Math.max(t, r.w * 0.01))
+      bad.push(`dw=${(best.w - r.w).toFixed(2)}`);
     if (Math.abs(best.size - r.size) > 0.1) bad.push(`size ${r.size}->${best.size}`);
     if (fontKey(best.font) !== fontKey(r.font)) bad.push(`font ${r.font}->${best.font}`);
     if (bad.length) issues.push({ kind: "DIFF", ref: r, gen: best, detail: bad.join(" ") });
@@ -87,7 +92,8 @@ export function compareExtractions(ref, gen, opts = {}) {
     let bestD = Infinity;
     gr.forEach((g, i) => {
       if (rused.has(i) || g.fill !== r.fill) return;
-      const d = Math.abs(g.x - r.x) + Math.abs(g.y - r.y) + Math.abs(g.w - r.w) + Math.abs(g.h - r.h);
+      const d =
+        Math.abs(g.x - r.x) + Math.abs(g.y - r.y) + Math.abs(g.w - r.w) + Math.abs(g.h - r.h);
       if (d < bestD) {
         bestD = d;
         best = i;
@@ -118,13 +124,16 @@ export function compareExtractions(ref, gen, opts = {}) {
   };
 }
 
-const fmtLine = (l) => `${l.y.toFixed(2)} x=${l.x.toFixed(1)} w=${l.w} ${l.font} ${l.size} "${l.str.slice(0, 60)}"`;
+const fmtLine = (l) =>
+  `${l.y.toFixed(2)} x=${l.x.toFixed(1)} w=${l.w} ${l.font} ${l.size} "${l.str.slice(0, 60)}"`;
 const fmtRect = (r) => `${r.fill} ${r.x},${r.y} ${r.w}x${r.h}`;
 
 const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].split("/").pop());
 if (isMain) {
   const ref = await extractPdf(refPath, split);
-  const gen = await extractPdf(genPath, split, { dashIndent: flag("--dash") ? Number(flag("--dash")) : 0 });
+  const gen = await extractPdf(genPath, split, {
+    dashIndent: flag("--dash") ? Number(flag("--dash")) : 0,
+  });
   const { issues, stats } = compareExtractions(ref, gen, { tol });
   const sizeNote =
     Math.abs(ref.width - gen.width) > 0.5 || Math.abs(ref.height - gen.height) > 0.5
@@ -140,7 +149,8 @@ if (isMain) {
     if (i.kind === "MISSING") console.log("MISSING   ", fmtLine(i.ref));
     else if (i.kind === "EXTRA") console.log("EXTRA     ", fmtLine(i.gen));
     else if (i.kind === "DIFF") console.log("DIFF      ", i.detail, "|", fmtLine(i.ref));
-    else console.log(i.kind.padEnd(10), fmtRect(i.rect), i.near ? `(nearest ${fmtRect(i.near)})` : "");
+    else
+      console.log(i.kind.padEnd(10), fmtRect(i.rect), i.near ? `(nearest ${fmtRect(i.near)})` : "");
   });
   if (issues.length > maxShow) console.log(`... ${issues.length - maxShow} more`);
   const jsonOut = flag("--json");

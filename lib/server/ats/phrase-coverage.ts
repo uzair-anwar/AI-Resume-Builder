@@ -58,7 +58,13 @@ export function weavePhrases(text: string, phrases: string[], maxPhrases = 3): s
   // Already ends with ", including A and B": extend that list instead of adding a second clause.
   const existing = base.match(/^([\s\S]*?),\s*including\s+([^.]+)$/);
   const merged = existing
-    ? [...existing[2]!.split(/,\s*|\s+and\s+/).map((x) => x.trim()).filter(Boolean), ...nouns]
+    ? [
+        ...existing[2]!
+          .split(/,\s*|\s+and\s+/)
+          .map((x) => x.trim())
+          .filter(Boolean),
+        ...nouns,
+      ]
     : nouns;
   if (existing && nouns.length) base = existing[1]!;
   if (merged.length) bits.push(`including ${joinAnd(merged)}`);

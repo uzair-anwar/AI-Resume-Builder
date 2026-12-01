@@ -27,8 +27,26 @@ function Chain({ w, h, color }: P) {
   return (
     <Svg width={w} height={h} viewBox="0 0 24 24">
       <SvgG transform="rotate(-45 12 12)">
-        <Rect x={1.5} y={8} width={12} height={8} rx={4} fill="none" stroke={color} strokeWidth={2.2} />
-        <Rect x={10.5} y={8} width={12} height={8} rx={4} fill="none" stroke={color} strokeWidth={2.2} />
+        <Rect
+          x={1.5}
+          y={8}
+          width={12}
+          height={8}
+          rx={4}
+          fill="none"
+          stroke={color}
+          strokeWidth={2.2}
+        />
+        <Rect
+          x={10.5}
+          y={8}
+          width={12}
+          height={8}
+          rx={4}
+          fill="none"
+          stroke={color}
+          strokeWidth={2.2}
+        />
       </SvgG>
     </Svg>
   );

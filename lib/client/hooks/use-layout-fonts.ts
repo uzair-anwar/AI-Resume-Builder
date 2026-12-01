@@ -32,4 +32,3 @@ export function useLayoutFonts(templateId?: string): boolean {
 
   return loadedKey === key || families.every((f) => fontsLoaded(f));
 }
-

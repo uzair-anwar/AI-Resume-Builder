@@ -7,7 +7,8 @@ import { resumeOverflowPt } from "./page-estimate";
 
 /** Baselines snap to a 0.75pt grid, so up to one grid step of overflow still prints on the page. */
 const OVERFLOW_TOLERANCE_PT = 0.75;
-const resumeExceedsOnePage = (resume: ResumeView) => resumeOverflowPt(resume) > OVERFLOW_TOLERANCE_PT;
+const resumeExceedsOnePage = (resume: ResumeView) =>
+  resumeOverflowPt(resume) > OVERFLOW_TOLERANCE_PT;
 import { fitToMaxBulletLines, fitToMaxWrappedLines } from "./text-fit";
 import { scoreFactRelevance } from "@/lib/shared/relevance";
 
@@ -47,7 +48,8 @@ function dropLowestBullet(resume: ResumeView, analysis?: JobAnalysis | null): Re
 function dropWeakestSkill(resume: ResumeView): ResumeView | null {
   let best = -1;
   resume.skills.forEach((c, i) => {
-    if (c.items.length > 1 && (best < 0 || c.items.length > resume.skills[best]!.items.length)) best = i;
+    if (c.items.length > 1 && (best < 0 || c.items.length > resume.skills[best]!.items.length))
+      best = i;
   });
   if (best < 0) return null;
   return {

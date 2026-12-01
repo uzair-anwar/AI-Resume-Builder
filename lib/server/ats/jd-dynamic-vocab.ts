@@ -16,8 +16,7 @@ const INDUSTRY_RE =
 const NOISE_RE =
   /\b(equal opportunity|benefits|compensation|salary|visa|sponsorship|apply\s+now|about\s+us|our\s+mission|we\s+are\s+looking|you\s+will|responsibilities\s+include|what\s+you|who\s+you\s+are)\b/i;
 
-const LIST_LINE =
-  /^(?:[-•*●▪◦]|\d+[.)])\s+(.+)$/;
+const LIST_LINE = /^(?:[-•*●▪◦]|\d+[.)])\s+(.+)$/;
 
 const SKILL_HEADER =
   /^(?:skills?|technologies?|tech\s+stack|tools?|requirements?|qualifications?|must\s+have|nice\s+to\s+have)\s*[:—-]\s*(.+)$/i;
@@ -81,20 +80,22 @@ const LEAD_IN =
   /^(?:(?:strong|solid|good|working|hands-on|proven|deep)\s+)?(?:familiarity|experience|knowledge|proficiency|expertise|understanding|exposure)\s+(?:of|with|in)\s+/i;
 
 function splitListChunk(chunk: string): string[] {
-  return chunk
-    // "AWS (Lambda, S3, DynamoDB)" -> "AWS, Lambda, S3, DynamoDB": a bracketed list is a list of terms
-    .replace(/\(([^)]*)\)/g, ", $1, ")
-    .split(/\||;|,|\band\b|\bor\b/gi)
-    .map((s) =>
-      s
-        .trim()
-        .replace(/^[-•*]\s*/, "")
-        .replace(LEAD_IN, "")
-        .replace(/[()]/g, "")
-        .replace(/[.]+$/, "")
-        .trim(),
-    )
-    .filter((s) => s.length >= 2 && s.length <= 50);
+  return (
+    chunk
+      // "AWS (Lambda, S3, DynamoDB)" -> "AWS, Lambda, S3, DynamoDB": a bracketed list is a list of terms
+      .replace(/\(([^)]*)\)/g, ", $1, ")
+      .split(/\||;|,|\band\b|\bor\b/gi)
+      .map((s) =>
+        s
+          .trim()
+          .replace(/^[-•*]\s*/, "")
+          .replace(LEAD_IN, "")
+          .replace(/[()]/g, "")
+          .replace(/[.]+$/, "")
+          .trim(),
+      )
+      .filter((s) => s.length >= 2 && s.length <= 50)
+  );
 }
 
 /**
@@ -151,9 +152,7 @@ export function extractDynamicJdTerms(jobText: string): ExtractedJdTerm[] {
     }
   }
 
-  return [...map.values()]
-    .sort((a, b) => b.weight - a.weight)
-    .slice(0, 32);
+  return [...map.values()].sort((a, b) => b.weight - a.weight).slice(0, 32);
 }
 
 export function dynamicTermId(term: string): string {

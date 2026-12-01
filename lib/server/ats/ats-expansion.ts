@@ -3,11 +3,7 @@ import type { MasterResume } from "@/lib/schemas/resume";
 import type { JobAnalysis } from "@/lib/schemas/tailoring";
 import { classifyJdTermKind, isHiringCompanyTerm } from "./jd-dynamic-vocab";
 import { mapFactToJdEvidence } from "./evidence-mapper";
-import {
-  findTaxonomyTermByName,
-  getTransferableTerm,
-  getVerifiedTaxonomyIds,
-} from "./taxonomy";
+import { findTaxonomyTermByName, getTransferableTerm, getVerifiedTaxonomyIds } from "./taxonomy";
 import { relatedVia } from "./profile-vocab";
 import { pickCategoryId } from "@/lib/skills/category-roles";
 
@@ -47,7 +43,9 @@ function factDomainFlags(resume: MasterResume): {
   const corpus = [
     ...resume.experience.flatMap((e) => e.facts.map((f) => f.text)),
     ...resume.projects.flatMap((p) => p.facts.map((f) => f.text)),
-  ].join(" ").toLowerCase();
+  ]
+    .join(" ")
+    .toLowerCase();
   const deg = degreeCorpus(resume).toLowerCase();
   return {
     fintech: /\b(fintech|loan|mortgage|payment|financial|bank|asset|liabilit)\b/.test(corpus),
@@ -58,7 +56,10 @@ function factDomainFlags(resume: MasterResume): {
 }
 
 function tokenOverlap(term: string, resume: MasterResume): boolean {
-  const words = term.toLowerCase().split(/[^a-z0-9.+#]+/).filter((w) => w.length >= 3);
+  const words = term
+    .toLowerCase()
+    .split(/[^a-z0-9.+#]+/)
+    .filter((w) => w.length >= 3);
   if (!words.length) return false;
   const corpus = [
     ...resume.skills.map((s) => s.name),
@@ -201,16 +202,24 @@ export function expansionSkillInjections(
     // A soft skill is shown by its noun form ("Collaboration"), never by a JD verb ("collaborate").
     if (kind === "soft" && !tax && /(?:ing|ate|ize|ise)$/i.test(chip.term)) continue;
     const display =
-      kind === "soft" ? (tax?.canonical ?? chip.term) : (chip.surfaceForms?.[0] ?? tax?.canonical ?? chip.term);
-    const name = display.length <= 42 ? display : tax?.canonical ?? chip.term;
+      kind === "soft"
+        ? (tax?.canonical ?? chip.term)
+        : (chip.surfaceForms?.[0] ?? tax?.canonical ?? chip.term);
+    const name = display.length <= 42 ? display : (tax?.canonical ?? chip.term);
     if (existing.has(name.toLowerCase())) continue;
 
-    const id = tax?.id ? `expansion-${tax.id}` : `expansion-jd-${name.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)}`;
+    const id = tax?.id
+      ? `expansion-${tax.id}`
+      : `expansion-jd-${name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, "-")
+          .slice(0, 40)}`;
     if (out.some((s) => s.id === id)) continue;
     out.push({
       id,
       name,
-      categoryId: kind === "soft" ? pickCategoryId(resume, "vcs", "devops") : categoryFor(tax?.family),
+      categoryId:
+        kind === "soft" ? pickCategoryId(resume, "vcs", "devops") : categoryFor(tax?.family),
       aliases: (chip.surfaceForms ?? []).filter((f) => f.toLowerCase() !== name.toLowerCase()),
       userAttested: false,
     });
@@ -273,7 +282,8 @@ export function buildExpansionTargets(
     if (kind === "soft") channel = "summary";
     else if (kind === "tool" && chip.status !== "matched") channel = "experience";
 
-    const reason = bridge ?? (chip.status === "related" ? "related JD vocabulary" : "JD keyword alignment");
+    const reason =
+      bridge ?? (chip.status === "related" ? "related JD vocabulary" : "JD keyword alignment");
     push(phrase, chip.term, channel, reason, priority + (chip.status === "missing" ? 0 : 2));
     if (kind === "tool" && chip.status !== "matched") {
       push(phrase, chip.term, "skills", reason, priority - 1);
@@ -285,7 +295,10 @@ export function buildExpansionTargets(
 }
 
 export function expansionSummaryPhrases(targets: ExpansionTarget[]): string[] {
-  return targets.filter((t) => t.channel === "summary").map((t) => t.phrase).slice(0, 6);
+  return targets
+    .filter((t) => t.channel === "summary")
+    .map((t) => t.phrase)
+    .slice(0, 6);
 }
 
 export function planExpansionPhraseMap(

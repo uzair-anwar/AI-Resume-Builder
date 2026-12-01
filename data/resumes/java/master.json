@@ -602,39 +602,27 @@
         {
           "id": "fact-micro1-1",
           "text": "Delivered 20+ Java APIs for secure business applications.",
-          "skills": [
-            "Java"
-          ]
+          "skills": ["Java"]
         },
         {
           "id": "fact-micro1-2",
           "text": "Built Python services enabling AI-driven business automation.",
-          "skills": [
-            "Python"
-          ]
+          "skills": ["Python"]
         },
         {
           "id": "fact-micro1-3",
           "text": "Integrated OpenAI solutions into enterprise backend workflows.",
-          "skills": [
-            "OpenAI"
-          ]
+          "skills": ["OpenAI"]
         },
         {
           "id": "fact-micro1-4",
           "text": "Developed Java microservices supporting mortgage operations.",
-          "skills": [
-            "Java",
-            "Microservices"
-          ]
+          "skills": ["Java", "Microservices"]
         },
         {
           "id": "fact-micro1-5",
           "text": "Built AWS serverless applications using Lambda and API Gateway.",
-          "skills": [
-            "AWS",
-            "API Gateway"
-          ]
+          "skills": ["AWS", "API Gateway"]
         },
         {
           "id": "fact-micro1-6",
@@ -644,16 +632,12 @@
         {
           "id": "fact-micro1-7",
           "text": "Integrated Encompass with scalable Java-based backend systems.",
-          "skills": [
-            "Java"
-          ]
+          "skills": ["Java"]
         },
         {
           "id": "fact-micro1-8",
           "text": "Designed 18+ Spring Boot services powering enterprise platforms.",
-          "skills": [
-            "Spring Boot"
-          ]
+          "skills": ["Spring Boot"]
         }
       ]
     },
@@ -668,30 +652,22 @@
         {
           "id": "fact-devsorb-1",
           "text": "Delivered 15+ Java APIs supporting fintech platforms.",
-          "skills": [
-            "Java"
-          ]
+          "skills": ["Java"]
         },
         {
           "id": "fact-devsorb-2",
           "text": "Built Spring Boot services for financial business workflows.",
-          "skills": [
-            "Spring Boot"
-          ]
+          "skills": ["Spring Boot"]
         },
         {
           "id": "fact-devsorb-3",
           "text": "Developed Python services for reporting and data processing.",
-          "skills": [
-            "Python"
-          ]
+          "skills": ["Python"]
         },
         {
           "id": "fact-devsorb-4",
           "text": "Engineered Node.js APIs supporting SaaS applications.",
-          "skills": [
-            "Node.js"
-          ]
+          "skills": ["Node.js"]
         },
         {
           "id": "fact-devsorb-5",
@@ -731,23 +707,17 @@
         {
           "id": "fact-devsinc-2",
           "text": "Developed 12+ Java APIs for healthcare applications.",
-          "skills": [
-            "Java"
-          ]
+          "skills": ["Java"]
         },
         {
           "id": "fact-devsinc-3",
           "text": "Built Spring Boot backend services for enterprise systems.",
-          "skills": [
-            "Spring Boot"
-          ]
+          "skills": ["Spring Boot"]
         },
         {
           "id": "fact-devsinc-4",
           "text": "Delivered Python services supporting business automation.",
-          "skills": [
-            "Python"
-          ]
+          "skills": ["Python"]
         },
         {
           "id": "fact-devsinc-5",
@@ -757,9 +727,7 @@
         {
           "id": "fact-devsinc-6",
           "text": "Optimized SQL queries supporting high-volume transactions.",
-          "skills": [
-            "SQL"
-          ]
+          "skills": ["SQL"]
         },
         {
           "id": "fact-devsinc-7",

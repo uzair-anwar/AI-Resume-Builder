@@ -72,7 +72,12 @@ export function repairTailoring(
   const summaryAllowedNums = resume.summaryFacts.flatMap((f) => extractNumbers(f.text));
   let summary = stripForbiddenTerms(data.summary, analysis);
   summary = stripDisallowedNumbers(summary, summaryAllowedNums);
-  summary = fitToMaxWrappedLines(summary, summaryLineCap(analysis.lineBudgets), columnWidth(), bodySize());
+  summary = fitToMaxWrappedLines(
+    summary,
+    summaryLineCap(analysis.lineBudgets),
+    columnWidth(),
+    bodySize(),
+  );
   if (!summary.trim() || hasForeign(summary)) {
     summary = defaultSummary;
     note("summary");

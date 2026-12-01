@@ -628,17 +628,12 @@
         {
           "id": "fact-micro1-1",
           "text": "Delivered 18+ Ruby on Rails services powering SaaS platforms.",
-          "skills": [
-            "Ruby",
-            "Ruby on Rails"
-          ]
+          "skills": ["Ruby", "Ruby on Rails"]
         },
         {
           "id": "fact-micro1-2",
           "text": "Built 20+ REST APIs supporting customer-facing applications.",
-          "skills": [
-            "REST APIs"
-          ]
+          "skills": ["REST APIs"]
         },
         {
           "id": "fact-micro1-3",
@@ -648,16 +643,12 @@
         {
           "id": "fact-micro1-4",
           "text": "Engineered Node.js services for scalable backend integrations.",
-          "skills": [
-            "Node.js"
-          ]
+          "skills": ["Node.js"]
         },
         {
           "id": "fact-micro1-5",
           "text": "Built Python services enabling intelligent workflow automation.",
-          "skills": [
-            "Python"
-          ]
+          "skills": ["Python"]
         },
         {
           "id": "fact-micro1-6",
@@ -672,9 +663,7 @@
         {
           "id": "fact-micro1-8",
           "text": "Designed AWS cloud services supporting distributed applications.",
-          "skills": [
-            "AWS"
-          ]
+          "skills": ["AWS"]
         }
       ]
     },
@@ -689,10 +678,7 @@
         {
           "id": "fact-devsorb-1",
           "text": "Delivered 15+ Ruby on Rails APIs for fintech SaaS platforms.",
-          "skills": [
-            "Ruby",
-            "Ruby on Rails"
-          ]
+          "skills": ["Ruby", "Ruby on Rails"]
         },
         {
           "id": "fact-devsorb-2",
@@ -702,16 +688,12 @@
         {
           "id": "fact-devsorb-3",
           "text": "Developed Node.js services for secure backend integrations.",
-          "skills": [
-            "Node.js"
-          ]
+          "skills": ["Node.js"]
         },
         {
           "id": "fact-devsorb-4",
           "text": "Delivered Python utilities automating reporting and data workflows.",
-          "skills": [
-            "Python"
-          ]
+          "skills": ["Python"]
         },
         {
           "id": "fact-devsorb-5",
@@ -721,9 +703,7 @@
         {
           "id": "fact-devsorb-6",
           "text": "Engineered PostgreSQL data models for scalable business systems.",
-          "skills": [
-            "PostgreSQL"
-          ]
+          "skills": ["PostgreSQL"]
         },
         {
           "id": "fact-devsorb-7",
@@ -748,10 +728,7 @@
         {
           "id": "fact-devsinc-1",
           "text": "Built Ruby on Rails services for enterprise healthcare platforms.",
-          "skills": [
-            "Ruby",
-            "Ruby on Rails"
-          ]
+          "skills": ["Ruby", "Ruby on Rails"]
         },
         {
           "id": "fact-devsinc-2",
@@ -761,30 +738,22 @@
         {
           "id": "fact-devsinc-3",
           "text": "Delivered secure REST APIs for healthcare business systems.",
-          "skills": [
-            "REST APIs"
-          ]
+          "skills": ["REST APIs"]
         },
         {
           "id": "fact-devsinc-4",
           "text": "Engineered Node.js services for backend business integrations.",
-          "skills": [
-            "Node.js"
-          ]
+          "skills": ["Node.js"]
         },
         {
           "id": "fact-devsinc-5",
           "text": "Built Python automation tools improving internal processes.",
-          "skills": [
-            "Python"
-          ]
+          "skills": ["Python"]
         },
         {
           "id": "fact-devsinc-6",
           "text": "Designed PostgreSQL schemas supporting enterprise applications.",
-          "skills": [
-            "PostgreSQL"
-          ]
+          "skills": ["PostgreSQL"]
         },
         {
           "id": "fact-devsinc-7",
@@ -873,9 +842,7 @@
         {
           "id": "fact-p-ehata-3",
           "text": "Delivered 12+ REST APIs powering customer-facing business workflows.",
-          "skills": [
-            "REST APIs"
-          ]
+          "skills": ["REST APIs"]
         },
         {
           "id": "fact-p-ehata-4",

@@ -4,10 +4,7 @@ import { sendOutreachViaSmtp, smtpConfigured } from "@/lib/server/outreach-email
 import { PRIVATE_HEADERS } from "@/lib/shared/api-headers";
 
 export async function GET() {
-  return NextResponse.json(
-    { smtpConfigured: smtpConfigured() },
-    { headers: PRIVATE_HEADERS },
-  );
+  return NextResponse.json({ smtpConfigured: smtpConfigured() }, { headers: PRIVATE_HEADERS });
 }
 
 export async function POST(req: Request) {
@@ -33,7 +30,10 @@ export async function POST(req: Request) {
   try {
     const { to, subject, body, resumePdf } = parsed.data;
     const result = await sendOutreachViaSmtp({ to, subject, body, resumePdf });
-    return NextResponse.json({ ok: true, messageId: result.messageId }, { headers: PRIVATE_HEADERS });
+    return NextResponse.json(
+      { ok: true, messageId: result.messageId },
+      { headers: PRIVATE_HEADERS },
+    );
   } catch (e) {
     return NextResponse.json(
       { error: e instanceof Error ? e.message : "Failed to send email" },

@@ -49,7 +49,10 @@ export function foldCloudItems(names: string[], placement: SkillFormat["foldAws"
 }
 
 /** Markup string of one category (without marker / label line); wraps like the browser does. */
-export function skillText(cat: SkillCategoryInput, fmt: SkillFormat = activeProfile().skills): string {
+export function skillText(
+  cat: SkillCategoryInput,
+  fmt: SkillFormat = activeProfile().skills,
+): string {
   const cloud = isCloudCategory(cat.categoryId, cat.role);
   const items = cloud ? foldCloudItems(cat.names, fmt.foldAws) : cat.names;
   let text: string;
@@ -61,8 +64,7 @@ export function skillText(cat: SkillCategoryInput, fmt: SkillFormat = activeProf
     text = items
       .map((i) => `•${GLUE_SPACE}${i.startsWith("AWS (") ? i : i.replaceAll(" ", GLUE_SPACE)}`)
       .join(" ");
-  }
-  else text = items.join(cloud ? fmt.cloudSep : fmt.sep);
+  } else text = items.join(cloud ? fmt.cloudSep : fmt.sep);
   if (fmt.labelInline && cat.label) text = `**${cat.label}:** ${text}`;
   return text;
 }
@@ -83,7 +85,9 @@ export function skillLines(
       rows[rows.length - 1]!.push(name);
       if (cat.breaks?.[i] && i < cat.names.length - 1) rows.push([]);
     });
-    return rows.flatMap((names) => wrapText(skillText({ ...cat, names }, fmt), w, size, "regular", family));
+    return rows.flatMap((names) =>
+      wrapText(skillText({ ...cat, names }, fmt), w, size, "regular", family),
+    );
   }
   const w = cat.bulletStyle === "marker" ? width - fmt.markerIndent : width;
   return wrapText(skillText(cat, fmt), w, size, "regular", family);

@@ -15,6 +15,14 @@ import { effectiveTemplateId } from "@/lib/client/resume/effective-template-id";
 const UNDO_CAP = 40;
 const PERSIST_MS = 400;
 
+type StudioBoot = { status: "missing" } | { status: "ok"; stored: StoredTailorSession };
+
+function readStudioBoot(): StudioBoot {
+  const stored = loadStoredTailorSession();
+  if (!stored?.resume) return { status: "missing" };
+  return { status: "ok", stored };
+}
+
 export type ResumeStudioState = {
   ready: boolean;
   resume: ResumeView;
@@ -38,24 +46,43 @@ export type ResumeStudioState = {
 
 export function useResumeStudio(): ResumeStudioState | { ready: false } {
   const router = useRouter();
-  const [ready, setReady] = useState(false);
-  const [resume, setResumeState] = useState<ResumeView | null>(null);
-  const [budgets, setBudgets] = useState<LineBudgets | undefined>();
-  const [analysis, setAnalysis] = useState<JobAnalysis | null>(null);
-  const [jobTitle, setJobTitle] = useState("");
-  const [pdfBasename, setPdfBasenameState] = useState("");
-  const [masterId, setMasterId] = useState<string | undefined>();
+  const [boot] = useState<StudioBoot>(readStudioBoot);
+  const ready = boot.status === "ok";
+  const [resume, setResumeState] = useState<ResumeView | null>(() =>
+    boot.status === "ok" ? boot.stored.resume : null,
+  );
+  const [budgets] = useState<LineBudgets | undefined>(() =>
+    boot.status === "ok" ? boot.stored.budgets : undefined,
+  );
+  const [analysis] = useState<JobAnalysis | null>(() =>
+    boot.status === "ok" ? (boot.stored.analysis ?? null) : null,
+  );
+  const [jobTitle] = useState(() => (boot.status === "ok" ? (boot.stored.jobTitle ?? "") : ""));
+  const [pdfBasename, setPdfBasenameState] = useState(() =>
+    boot.status === "ok" ? (boot.stored.pdfBasename ?? "") : "",
+  );
+  const [masterId] = useState<string | undefined>(() =>
+    boot.status === "ok" ? boot.stored.masterId : undefined,
+  );
   const [masterTemplateId, setMasterTemplateId] = useState<string | undefined>();
-  const [studioTemplateId, setStudioTemplateIdState] = useState<string | undefined>();
+  const [studioTemplateId, setStudioTemplateIdState] = useState<string | undefined>(() =>
+    boot.status === "ok" ? boot.stored.studioTemplateId : undefined,
+  );
   const pastRef = useRef<ResumeView[]>([]);
   const futureRef = useRef<ResumeView[]>([]);
-  const [historyVersion, setHistoryVersion] = useState(0);
-  const sessionRef = useRef<StoredTailorSession | null>(null);
+  const [canUndo, setCanUndo] = useState(false);
+  const [canRedo, setCanRedo] = useState(false);
+  const sessionRef = useRef<StoredTailorSession | null>(boot.status === "ok" ? boot.stored : null);
   const persistTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const bumpHistory = useCallback(() => {
-    setHistoryVersion((n) => n + 1);
+  const syncHistoryFlags = useCallback(() => {
+    setCanUndo(pastRef.current.length > 0);
+    setCanRedo(futureRef.current.length > 0);
   }, []);
+
+  const bumpHistory = useCallback(() => {
+    syncHistoryFlags();
+  }, [syncHistoryFlags]);
 
   const persist = useCallback(() => {
     const base = sessionRef.current;
@@ -83,39 +110,28 @@ export function useResumeStudio(): ResumeStudioState | { ready: false } {
   }, [persist]);
 
   useEffect(() => {
-    const stored = loadStoredTailorSession();
-    if (!stored?.resume) {
-      router.replace("/");
-      return;
-    }
-    sessionRef.current = stored;
-    setResumeState(stored.resume);
-    setBudgets(stored.budgets);
-    setAnalysis(stored.analysis ?? null);
-    setJobTitle(stored.jobTitle ?? "");
-    setPdfBasenameState(stored.pdfBasename ?? "");
-    setMasterId(stored.masterId);
-    setStudioTemplateIdState(stored.studioTemplateId);
-    pastRef.current = [];
-    futureRef.current = [];
+    if (boot.status === "missing") router.replace("/");
+  }, [boot.status, router]);
 
+  useEffect(() => {
+    if (boot.status !== "ok") return;
+    const mid = boot.stored.masterId;
+    if (!mid) return;
     let alive = true;
-    const mid = stored.masterId;
-    if (mid) {
-      fetch(`/api/profile?masterId=${encodeURIComponent(mid)}`)
-        .then((r) => (r.ok ? r.json() : null))
-        .then((data: { masters?: { id: string; templateId: string }[]; masterId?: string } | null) => {
+    fetch(`/api/profile?masterId=${encodeURIComponent(mid)}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then(
+        (data: { masters?: { id: string; templateId: string }[]; masterId?: string } | null) => {
           if (!alive || !data?.masters) return;
           const entry = data.masters.find((m) => m.id === (data.masterId ?? mid));
           if (entry) setMasterTemplateId(entry.templateId);
-        })
-        .catch(() => undefined);
-    }
-    setReady(true);
+        },
+      )
+      .catch(() => undefined);
     return () => {
       alive = false;
     };
-  }, [router]);
+  }, [boot]);
 
   useEffect(() => {
     if (!ready) return;
@@ -192,7 +208,6 @@ export function useResumeStudio(): ResumeStudioState | { ready: false } {
   }
 
   const eff = effectiveTemplateId(studioTemplateId, masterTemplateId);
-  void historyVersion;
 
   return {
     ready: true,
@@ -205,8 +220,8 @@ export function useResumeStudio(): ResumeStudioState | { ready: false } {
     masterTemplateId,
     studioTemplateId,
     effectiveTemplateId: eff,
-    canUndo: pastRef.current.length > 0,
-    canRedo: futureRef.current.length > 0,
+    canUndo,
+    canRedo,
     setResume,
     setStudioTemplateId,
     setPdfBasename,

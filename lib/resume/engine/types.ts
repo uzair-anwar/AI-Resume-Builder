@@ -28,7 +28,16 @@ export type Op =
       /** Measured width (pt). */
       w: number;
     }
-  | { t: "rect"; x: number; y: number; w: number; h: number; fill: string; opacity?: number; radius?: number }
+  | {
+      t: "rect";
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      fill: string;
+      opacity?: number;
+      radius?: number;
+    }
   | { t: "icon"; kind: IconKind; x: number; y: number; w: number; h: number; color: string };
 
 export type DateFormat = "numeric" | "short-month";

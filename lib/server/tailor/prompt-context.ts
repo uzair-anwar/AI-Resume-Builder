@@ -42,9 +42,7 @@ export function formatKeywordStrategy(analysis: JobAnalysis): string {
     related.length
       ? `• TERMINOLOGY BRIDGES (weave these JD concepts where facts support them): ${related.join("; ")}`
       : "",
-    missing.length
-      ? `• Do not claim (unverified tools not on profile): ${missing.join(", ")}`
-      : "",
+    missing.length ? `• Do not claim (unverified tools not on profile): ${missing.join(", ")}` : "",
   ];
   return lines.filter(Boolean).join("\n");
 }
@@ -169,7 +167,8 @@ export function formatSkillCandidateList(
   const getTag = (name: string) => {
     const n = name.toLowerCase();
     if ([...matchedNames].some((t) => n.includes(t) || t.includes(n))) return " [JD match]";
-    if ([...relatedNames].some((t) => t && (n.includes(t) || t.includes(n)))) return " [JD related]";
+    if ([...relatedNames].some((t) => t && (n.includes(t) || t.includes(n))))
+      return " [JD related]";
     return "";
   };
 

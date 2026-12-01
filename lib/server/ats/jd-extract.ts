@@ -232,8 +232,7 @@ function dropEmbeddedSurfaces(map: Map<string, ExtractedJdTerm>) {
       (s) =>
         !all.some(
           (other) =>
-            other !== t &&
-            other.surfaceForms.some((o) => o.length > s.length && contains(o, s)),
+            other !== t && other.surfaceForms.some((o) => o.length > s.length && contains(o, s)),
         ),
     );
   }
@@ -271,9 +270,9 @@ export function detectJobTitle(jobText: string, defaultHeadline?: string): strin
   const labeled =
     /(?:position\s*title|job\s*title|role\s*title)\s*:\s*(.+)/i.exec(jobText)?.[1]?.trim() ??
     /(?:hiring|opening)[:\s]+(.+)/i.exec(jobText)?.[1]?.trim() ??
-    /looking for (?:a|an)\s+([A-Z][A-Za-z0-9\s/-]{3,55}?)\s+to\s+(?:build|join|lead|help|design|develop|work)/i.exec(
-      jobText,
-    )?.[1]?.trim();
+    /looking for (?:a|an)\s+([A-Z][A-Za-z0-9\s/-]{3,55}?)\s+to\s+(?:build|join|lead|help|design|develop|work)/i
+      .exec(jobText)?.[1]
+      ?.trim();
   if (labeled) {
     const clean = sanitizeDetectedJobTitle(labeled.split("\n")[0]);
     if (clean) return clean;

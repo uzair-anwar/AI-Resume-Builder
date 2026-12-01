@@ -107,7 +107,9 @@ export function diversifyBulletOpenings(bullets: string[]): string[] {
 }
 
 function roleMetricTarget(factTexts: string[]): number {
-  const withMetric = factTexts.filter((t) => bulletHasMeasurable(t) || metricPhrasesFromFact(t).length).length;
+  const withMetric = factTexts.filter(
+    (t) => bulletHasMeasurable(t) || metricPhrasesFromFact(t).length,
+  ).length;
   if (!withMetric) return 0;
   return Math.max(1, Math.ceil(factTexts.length / 2));
 }

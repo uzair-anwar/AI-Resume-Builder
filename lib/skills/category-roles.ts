@@ -34,7 +34,11 @@ export function categoryIdsForRole(resume: MasterResume, roleOrId: string): stri
 }
 
 /** First category id for a role, else the fallback role, else the last category of the master. */
-export function pickCategoryId(resume: MasterResume, role: string, ...fallbackRoles: string[]): string {
+export function pickCategoryId(
+  resume: MasterResume,
+  role: string,
+  ...fallbackRoles: string[]
+): string {
   for (const r of [role, ...fallbackRoles]) {
     const id = categoryIdsForRole(resume, r)[0];
     if (id) return id;

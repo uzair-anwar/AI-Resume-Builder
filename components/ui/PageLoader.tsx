@@ -25,7 +25,9 @@ export function PageLoader({ label = "Preparing your workspace" }: Props) {
       </div>
       <div className="text-center">
         <p className="text-sm font-medium text-zinc-800 dark:text-zinc-100">{label}</p>
-        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">Loading fonts & profile data…</p>
+        <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+          Loading fonts & profile data…
+        </p>
       </div>
     </div>
   );

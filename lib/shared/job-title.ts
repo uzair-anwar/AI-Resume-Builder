@@ -52,9 +52,7 @@ export function defaultResumePdfBasename(
   opts: ResumePdfBasenameOptions = {},
 ): string {
   const roleRaw =
-    opts.jobTitle?.trim() ||
-    opts.resumeHeadline?.trim() ||
-    opts.detectedTitle?.trim();
+    opts.jobTitle?.trim() || opts.resumeHeadline?.trim() || opts.detectedTitle?.trim();
   const role = shortJobTitleForFilename(roleRaw, opts);
   const namePart = personName.trim().replace(/\s+/g, "_");
   if (role === "Resume") {

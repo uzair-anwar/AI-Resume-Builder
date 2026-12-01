@@ -72,9 +72,14 @@ function applyHeadlineStyle(headline: string): string {
   const m = headline.match(/^(.+?)\s*\(([^)]*)\)\s*$/);
   if (!m) return headline.slice(0, maxChars).trim();
   const core = m[1]!.trim();
-  const chips = m[2]!.split("·").map((c) => c.trim()).filter(Boolean);
+  const chips = m[2]!
+    .split("·")
+    .map((c) => c.trim())
+    .filter(Boolean);
   const join = (list: string[]) =>
-    list.length > 1 ? `${list.slice(0, -1).join(", ")} & ${list[list.length - 1]}` : list[0] ?? "";
+    list.length > 1
+      ? `${list.slice(0, -1).join(", ")} & ${list[list.length - 1]}`
+      : (list[0] ?? "");
   while (chips.length) {
     const out = `${core} | ${join(chips)}`;
     if (out.length <= maxChars) return out;

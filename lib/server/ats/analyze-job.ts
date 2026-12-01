@@ -18,7 +18,9 @@ import { augmentAllowedNarrativeTerms } from "./jd-exact-phrases";
 import { buildProfileVocabulary, isTermMatched, relatedVia } from "./profile-vocab";
 import { registerDynamicTaxonomyTerm, resetDynamicTaxonomy } from "./taxonomy";
 
-function mapTermKind(kind: ReturnType<typeof classifyJdTermKind>): "tool" | "concept" | "soft" | "industry" | undefined {
+function mapTermKind(
+  kind: ReturnType<typeof classifyJdTermKind>,
+): "tool" | "concept" | "soft" | "industry" | undefined {
   if (kind === "noise") return undefined;
   return kind;
 }

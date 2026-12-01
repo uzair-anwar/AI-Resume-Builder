@@ -29,7 +29,9 @@ export function ResumeStudioShell() {
     try {
       const res = await fetch(`/api/profile?masterId=${encodeURIComponent(readyStudio.masterId)}`);
       if (!res.ok) return;
-      const data = (await res.json()) as { defaultResume: { person: import("@/lib/schemas/resume").ResumeView["person"] } };
+      const data = (await res.json()) as {
+        defaultResume: { person: import("@/lib/schemas/resume").ResumeView["person"] };
+      };
       readyStudio.resetContactFromMaster(data.defaultResume.person);
     } catch {
       /* ignore */

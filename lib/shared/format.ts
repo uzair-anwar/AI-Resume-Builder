@@ -43,9 +43,7 @@ export function slugifyFilename(parts: string[]): string {
 /** Safe download name: strips a known suffix, slugifies, re-adds extension. */
 export function sanitizeDownloadName(stem: string, ext: string): string {
   const normalizedExt = ext.replace(/^\./, "").toLowerCase();
-  const base = stem
-    .replace(/\.(pdf|doc|docx|txt)$/i, "")
-    .trim();
+  const base = stem.replace(/\.(pdf|doc|docx|txt)$/i, "").trim();
   const cleaned = slugifyFilename([base.replace(/\s+/g, "_")]);
   const fallback =
     normalizedExt === "pdf" ? "Resume" : normalizedExt === "txt" ? "Cover_Letter" : "Cover_Letter";

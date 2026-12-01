@@ -711,10 +711,7 @@
         {
           "id": "fact-micro1-2",
           "text": "Built *AWS* serverless solutions using Lambda and API Gateway.",
-          "skills": [
-            "AWS",
-            "API Gateway"
-          ]
+          "skills": ["AWS", "API Gateway"]
         },
         {
           "id": "fact-micro1-3",
@@ -724,24 +721,17 @@
         {
           "id": "fact-micro1-4",
           "text": "Delivered 20+ Python APIs powering AI-driven business services.",
-          "skills": [
-            "Python"
-          ]
+          "skills": ["Python"]
         },
         {
           "id": "fact-micro1-5",
           "text": "Built FastAPI microservices for scalable cloud-native applications.",
-          "skills": [
-            "FastAPI",
-            "Microservices"
-          ]
+          "skills": ["FastAPI", "Microservices"]
         },
         {
           "id": "fact-micro1-6",
           "text": "Integrated OpenAI and LLM workflows into production platforms.",
-          "skills": [
-            "OpenAI"
-          ]
+          "skills": ["OpenAI"]
         },
         {
           "id": "fact-micro1-7",
@@ -761,25 +751,17 @@
         {
           "id": "fact-devsorb-1",
           "text": "Delivered 15+ Python APIs for fintech and analytics platforms.",
-          "skills": [
-            "Python"
-          ]
+          "skills": ["Python"]
         },
         {
           "id": "fact-devsorb-2",
           "text": "Built FastAPI services for financial reporting and data processing.",
-          "skills": [
-            "FastAPI",
-            "Data Processing"
-          ]
+          "skills": ["FastAPI", "Data Processing"]
         },
         {
           "id": "fact-devsorb-3",
           "text": "Developed Java and Node.js services for backend integrations.",
-          "skills": [
-            "Java",
-            "Node.js"
-          ]
+          "skills": ["Java", "Node.js"]
         },
         {
           "id": "fact-devsorb-4",
@@ -814,25 +796,17 @@
         {
           "id": "fact-devsinc-1",
           "text": "Developed 10+ Python APIs for healthcare and enterprise applications.",
-          "skills": [
-            "Python"
-          ]
+          "skills": ["Python"]
         },
         {
           "id": "fact-devsinc-2",
           "text": "Built Django and Flask services for operational business workflows.",
-          "skills": [
-            "Django",
-            "Flask"
-          ]
+          "skills": ["Django", "Flask"]
         },
         {
           "id": "fact-devsinc-3",
           "text": "Implemented Java and Node.js modules for enterprise integrations.",
-          "skills": [
-            "Java",
-            "Node.js"
-          ]
+          "skills": ["Java", "Node.js"]
         },
         {
           "id": "fact-devsinc-4",
@@ -842,11 +816,7 @@
         {
           "id": "fact-devsinc-5",
           "text": "Integrated PostgreSQL, MongoDB, and Redis into scalable services.",
-          "skills": [
-            "PostgreSQL",
-            "MongoDB",
-            "Redis"
-          ]
+          "skills": ["PostgreSQL", "MongoDB", "Redis"]
         }
       ]
     }
@@ -859,9 +829,7 @@
         {
           "id": "fact-p-monte-1",
           "text": "Built Python analytics services processing financial datasets.",
-          "skills": [
-            "Python"
-          ]
+          "skills": ["Python"]
         },
         {
           "id": "fact-p-monte-2",
@@ -889,9 +857,7 @@
         {
           "id": "fact-p-navitus-1",
           "text": "Developed Python services supporting healthcare business operations.",
-          "skills": [
-            "Python"
-          ]
+          "skills": ["Python"]
         },
         {
           "id": "fact-p-navitus-2",
@@ -924,23 +890,17 @@
         {
           "id": "fact-p-ehata-2",
           "text": "Improved reporting through automated data processing pipelines.",
-          "skills": [
-            "Data Processing"
-          ]
+          "skills": ["Data Processing"]
         },
         {
           "id": "fact-p-ehata-3",
           "text": "Engineered Python *backend* services supporting resident and visitor workflows.",
-          "skills": [
-            "Python"
-          ]
+          "skills": ["Python"]
         },
         {
           "id": "fact-p-ehata-4",
           "text": "Delivered 10+ REST APIs powering operational and management features.",
-          "skills": [
-            "REST APIs"
-          ]
+          "skills": ["REST APIs"]
         }
       ],
       "tagline": "Property Management & Community Operations Platform",

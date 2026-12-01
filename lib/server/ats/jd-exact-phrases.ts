@@ -52,9 +52,7 @@ export function formatExactJdWordingBlock(analysis: JobAnalysis, limit = 40): st
   const targets = buildJdPhraseTargets(analysis).slice(0, limit);
   if (!targets.length) return "";
   const soft = targets.filter((t) => t.kind === "soft").map((t) => `"${t.phrase}"`);
-  const hard = targets
-    .filter((t) => t.kind !== "soft")
-    .map((t) => `"${t.phrase}"`);
+  const hard = targets.filter((t) => t.kind !== "soft").map((t) => `"${t.phrase}"`);
   const lines = [
     "EXACT JOB DESCRIPTION WORDING (Jobscan / ATS match the spelling below — include in summary, experience bullets, or project text, not only the skills list):",
   ];
@@ -63,10 +61,7 @@ export function formatExactJdWordingBlock(analysis: JobAnalysis, limit = 40): st
   return lines.join("\n");
 }
 
-export function augmentAllowedNarrativeTerms(
-  base: string[],
-  analysis: JobAnalysis,
-): string[] {
+export function augmentAllowedNarrativeTerms(base: string[], analysis: JobAnalysis): string[] {
   const hiring = analysis.hiringCompanyNames ?? [];
   const extra: string[] = [];
   for (const chip of analysis.terms) {

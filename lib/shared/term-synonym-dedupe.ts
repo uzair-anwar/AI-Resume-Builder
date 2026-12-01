@@ -16,7 +16,10 @@ function escapeRegExp(s: string): string {
 function wordBoundaryPattern(form: string): RegExp {
   const esc = escapeRegExp(form);
   // A form inside a dotted name ("Node" in "Node.js", "js" in "Node.js") is not a separate mention.
-  return new RegExp(`(?<![A-Za-z0-9])(?<![A-Za-z0-9]\\.)${esc}(?![A-Za-z0-9])(?!\\.[A-Za-z0-9])`, "gi");
+  return new RegExp(
+    `(?<![A-Za-z0-9])(?<![A-Za-z0-9]\\.)${esc}(?![A-Za-z0-9])(?!\\.[A-Za-z0-9])`,
+    "gi",
+  );
 }
 
 function formPresent(text: string, form: string): boolean {
@@ -51,9 +54,7 @@ function removeForm(text: string, form: string, keeper: string): string {
 export function dedupeSynonymsInText(text: string, groups: SynonymGroup[]): string {
   if (!text.trim()) return text;
   let out = text;
-  const sorted = [...groups].sort(
-    (a, b) => (b.forms[0]?.length ?? 0) - (a.forms[0]?.length ?? 0),
-  );
+  const sorted = [...groups].sort((a, b) => (b.forms[0]?.length ?? 0) - (a.forms[0]?.length ?? 0));
   for (const group of sorted) {
     const present = group.forms.filter((f) => formPresent(out, f));
     if (present.length <= 1) continue;

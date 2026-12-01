@@ -60,8 +60,7 @@ export function OutreachEmailPanel({
   }, []);
 
   const formattedBody = email ? formatPlainEmailBody(email.body) : "";
-  const canSendSmtp =
-    Boolean(email && recipientEmail.trim() && resume) && smtpReady && !sending;
+  const canSendSmtp = Boolean(email && recipientEmail.trim() && resume) && smtpReady && !sending;
 
   const openGmail = () => {
     if (!email) return;
@@ -124,10 +123,12 @@ export function OutreachEmailPanel({
     <div className="glass-panel rounded-2xl p-5">
       <div className="mb-3 flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Application email</h3>
+          <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            Application email
+          </h3>
           <p className="mt-0.5 text-xs text-zinc-600 dark:text-zinc-400">
-            Short cold email from your master and tailored resume. Send automatically (SMTP + PDF) or open Gmail to
-            finish and attach the PDF yourself.
+            Short cold email from your master and tailored resume. Send automatically (SMTP + PDF)
+            or open Gmail to finish and attach the PDF yourself.
           </p>
         </div>
         <button
@@ -205,13 +206,14 @@ export function OutreachEmailPanel({
           ) : null}
           {!smtpReady ? (
             <p className="mt-3 text-xs text-zinc-500">
-              To use Send automatically, set <code className="text-[10px]">SMTP_PASS</code> (Gmail App Password) in{" "}
-              <code className="text-[10px]">.env</code> or Vercel. Otherwise use Send to open Gmail.
+              To use Send automatically, set <code className="text-[10px]">SMTP_PASS</code> (Gmail
+              App Password) in <code className="text-[10px]">.env</code> or Vercel. Otherwise use
+              Send to open Gmail.
             </p>
           ) : (
             <p className="mt-3 text-xs text-zinc-500">
-              Send automatically includes the tailored resume PDF when you have a preview and a recipient. Send opens
-              Gmail — attach the PDF from Preview &amp; PDF on the home page.
+              Send automatically includes the tailored resume PDF when you have a preview and a
+              recipient. Send opens Gmail — attach the PDF from Preview &amp; PDF on the home page.
             </p>
           )}
         </>

@@ -1,13 +1,7 @@
 import { z } from "zod";
 import { AiUsageSchema } from "./tailoring";
 
-export const TAILOR_STEP_IDS = [
-  "summary",
-  "experience",
-  "skills",
-  "projects",
-  "headline",
-] as const;
+export const TAILOR_STEP_IDS = ["summary", "experience", "skills", "projects", "headline"] as const;
 
 export type TailorStepId = (typeof TAILOR_STEP_IDS)[number];
 
@@ -45,10 +39,7 @@ export const TailorStepRequestSchema = z.object({
   jobDescription: z.string().min(50).max(20000),
   provider: z.enum(["auto", "groq", "openrouter", "gemini", "cloudflare"]).optional(),
   providerModels: z
-    .record(
-      z.enum(["groq", "openrouter", "gemini", "cloudflare"]),
-      z.string().max(200),
-    )
+    .record(z.enum(["groq", "openrouter", "gemini", "cloudflare"]), z.string().max(200))
     .optional(),
   allowProviderFallback: z.boolean().optional(),
   previous: TailorStepPreviousSchema.optional(),

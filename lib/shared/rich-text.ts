@@ -67,7 +67,9 @@ export function parseRichText(input: string): RichSpan[] {
 }
 
 export function plainFromRich(input: string): string {
-  return parseRichText(input).map((s) => s.text).join("");
+  return parseRichText(input)
+    .map((s) => s.text)
+    .join("");
 }
 
 export function hasRichMarkup(input: string): boolean {
@@ -103,12 +105,7 @@ function mergeAdjacentSpans(spans: RichSpan[]): RichSpan[] {
   const merged: RichSpan[] = [];
   for (const s of spans) {
     const last = merged[merged.length - 1];
-    if (
-      last &&
-      last.bold === s.bold &&
-      last.italic === s.italic &&
-      last.small === s.small
-    ) {
+    if (last && last.bold === s.bold && last.italic === s.italic && last.small === s.small) {
       last.text += s.text;
     } else {
       merged.push({ ...s });

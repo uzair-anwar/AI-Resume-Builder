@@ -21,7 +21,10 @@ export function changesNeedingReview(
 }
 
 function changeTiedToReviewWarning(c: Change, warnings: string[], resume: ResumeView): boolean {
-  if (warnings.some((w) => /Kept original summary|summary unavailable/i.test(w)) && c.factId === "summary") {
+  if (
+    warnings.some((w) => /Kept original summary|summary unavailable/i.test(w)) &&
+    c.factId === "summary"
+  ) {
     return true;
   }
   if (c.factId.startsWith("project:")) {

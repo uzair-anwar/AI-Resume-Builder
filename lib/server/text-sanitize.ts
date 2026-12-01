@@ -24,9 +24,15 @@ const NUMBER_PHRASE_RE =
 export function tidyAfterNumberStrip(text: string): string {
   return text
     .replace(/\s+\+(?=\s|[,.;]|$)/g, "")
-    .replace(/\b(by|to|from|of|over|than|about|around|nearly|almost|under|above)\s*(?=(?:and|while|with|,|;|\.|$))/gi, "")
+    .replace(
+      /\b(by|to|from|of|over|than|about|around|nearly|almost|under|above)\s*(?=(?:and|while|with|,|;|\.|$))/gi,
+      "",
+    )
     .replace(/\b(and|while|with|a|an|the)\s*(?=[,;.]|$)/gi, "")
-    .replace(/,?\s*\b(?:a|an)\s+(?:gain|boost|improvement|increase|reduction|decrease|speedup)\b/gi, "")
+    .replace(
+      /,?\s*\b(?:a|an)\s+(?:gain|boost|improvement|increase|reduction|decrease|speedup)\b/gi,
+      "",
+    )
     .replace(/\b(and|while)\s+(and|while)\b/gi, "$1")
     .replace(/\s+([,;.])/g, "$1")
     .replace(/([,;])\s*([,;.])/g, "$2")

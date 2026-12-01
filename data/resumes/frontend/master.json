@@ -506,9 +506,7 @@
         {
           "id": "fact-micro1-1",
           "text": "Built React and Next.js applications for mortgage operations and reporting.",
-          "skills": [
-            "Next.js"
-          ]
+          "skills": ["Next.js"]
         },
         {
           "id": "fact-micro1-2",
@@ -518,9 +516,7 @@
         {
           "id": "fact-micro1-3",
           "text": "Created AI-powered training portals integrated with HeyGen experiences.",
-          "skills": [
-            "HeyGen"
-          ]
+          "skills": ["HeyGen"]
         },
         {
           "id": "fact-micro1-4",
@@ -595,16 +591,12 @@
         {
           "id": "fact-devsinc-1",
           "text": "Built healthcare and enterprise applications using React and Angular.",
-          "skills": [
-            "Angular"
-          ]
+          "skills": ["Angular"]
         },
         {
           "id": "fact-devsinc-2",
           "text": "Developed reusable component libraries shared across multiple projects.",
-          "skills": [
-            "Component Libraries"
-          ]
+          "skills": ["Component Libraries"]
         },
         {
           "id": "fact-devsinc-3",
@@ -619,16 +611,12 @@
         {
           "id": "fact-devsinc-5",
           "text": "Integrated REST and GraphQL services into frontend applications.",
-          "skills": [
-            "GraphQL"
-          ]
+          "skills": ["GraphQL"]
         },
         {
           "id": "fact-devsinc-5b",
           "text": "Improved maintainability through modular architecture and shared components.",
-          "skills": [
-            "GraphQL"
-          ]
+          "skills": ["GraphQL"]
         }
       ]
     }

@@ -7,9 +7,7 @@ export function limitResumeViewProjects(
   view: ResumeView,
   analysis?: JobAnalysis | null,
 ): ResumeView {
-  const ids = analysis?.selectedProjectIds?.filter((id) =>
-    view.projects.some((p) => p.id === id),
-  );
+  const ids = analysis?.selectedProjectIds?.filter((id) => view.projects.some((p) => p.id === id));
   if (ids?.length) {
     const byId = new Map(view.projects.map((p) => [p.id, p]));
     return {

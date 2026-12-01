@@ -26,7 +26,14 @@ export const ROR_PROFILE: LayoutProfile = {
   projectWidth: R.w - BULLET_INDENT,
   bulletWidth: R.w - BULLET_INDENT,
   projectBulletWidth: R.w - BULLET_INDENT,
-  skills: { sep: " • ", cloudSep: " • ", foldAws: "inplace", labelInline: false, markerIndent: 8.09, inlineInset: 2.1 },
+  skills: {
+    sep: " • ",
+    cloudSep: " • ",
+    foldAws: "inplace",
+    labelInline: false,
+    markerIndent: 8.09,
+    inlineInset: 2.1,
+  },
   projectStyle: "bullets",
   headline: { style: "pipe", maxChars: 72 },
 };
@@ -35,7 +42,16 @@ export const ROR_PROFILE: LayoutProfile = {
 function heading(c: LayoutCtx, title: string, box: number, w: number, top: number): number {
   c.rect(box, top, w, 0.75);
   c.rect(box, top + 16.5, w, 0.75);
-  c.text({ x: box + w / 2, y: top + 12, text: title, size: 10, style: "bold", uppercase: true, align: "center", spacing: 0.33 });
+  c.text({
+    x: box + w / 2,
+    y: top + 12,
+    text: title,
+    size: 10,
+    style: "bold",
+    uppercase: true,
+    align: "center",
+    spacing: 0.33,
+  });
   return top + 28.5;
 }
 
@@ -43,8 +59,23 @@ function layout(view: ResumeView, c: LayoutCtx): void {
   const p = view.person;
 
   // Header (centred)
-  c.text({ x: CENTER, y: 38.25, text: p.name, size: 13.99, style: "bold", uppercase: true, align: "center" });
-  c.text({ x: CENTER, y: 53.25, text: view.headline, size: 10.99, style: "italic", align: "center" });
+  c.text({
+    x: CENTER,
+    y: 38.25,
+    text: p.name,
+    size: 13.99,
+    style: "bold",
+    uppercase: true,
+    align: "center",
+  });
+  c.text({
+    x: CENTER,
+    y: 53.25,
+    text: view.headline,
+    size: 10.99,
+    style: "italic",
+    align: "center",
+  });
   const items = [
     { kind: "pin" as const, text: p.location, link: undefined },
     { kind: "mail" as const, text: p.email, link: `mailto:${p.email}` },
@@ -53,10 +84,19 @@ function layout(view: ResumeView, c: LayoutCtx): void {
   ];
   const GAP = 9.2;
   const TG = 4.35;
-  const total = items.reduce((a, it) => a + contactWidth(c, it.text, TG), 0) + GAP * (items.length - 1);
+  const total =
+    items.reduce((a, it) => a + contactWidth(c, it.text, TG), 0) + GAP * (items.length - 1);
   let x = CENTER - total / 2;
   for (const it of items) {
-    x = contactItem(c, { kind: it.kind, boxX: x, baseline: 71.25, text: it.text, gap: TG, link: it.link }) + GAP;
+    x =
+      contactItem(c, {
+        kind: it.kind,
+        boxX: x,
+        baseline: 71.25,
+        text: it.text,
+        gap: TG,
+        link: it.link,
+      }) + GAP;
   }
 
   // Left column: summary, skills, education
@@ -95,11 +135,21 @@ function layout(view: ResumeView, c: LayoutCtx): void {
       ],
       size: 9,
     });
-    c.text({ x: R.x, y: y + 11.25, text: formatDates(exp.startDate, exp.endDate, "short-month"), size: 9 });
+    c.text({
+      x: R.x,
+      y: y + 11.25,
+      text: formatDates(exp.startDate, exp.endDate, "short-month"),
+      size: 9,
+    });
     let by = y + 21.75;
     exp.bullets.forEach((b) => {
       drawMarker(c, "dot", R.box + 0.75, by);
-      by = c.paragraph({ text: b.text, x: R.x + BULLET_INDENT, y: by, width: R.w - BULLET_INDENT }).next;
+      by = c.paragraph({
+        text: b.text,
+        x: R.x + BULLET_INDENT,
+        y: by,
+        width: R.w - BULLET_INDENT,
+      }).next;
     });
     last = by - LH;
     y = last + 15;
@@ -108,7 +158,14 @@ function layout(view: ResumeView, c: LayoutCtx): void {
 
   y = heading(c, "Projects", R.box, R.rule, last + SECTION_GAP);
   view.projects.forEach((proj) => {
-    const w = c.text({ x: R.x, y, text: proj.name, size: 9, style: "bold", link: proj.link || undefined });
+    const w = c.text({
+      x: R.x,
+      y,
+      text: proj.name,
+      size: 9,
+      style: "bold",
+      link: proj.link || undefined,
+    });
     if (proj.link) c.icon("chain", R.x + w + 4, y - 7.2, 7, 7);
     let by = y;
     if (proj.tagline) {

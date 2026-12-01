@@ -20,14 +20,20 @@ const arg = (n, d) => {
 const split = arg("--split");
 const out = arg("--out");
 const tmp = `/tmp/pdf-to-master-${process.pid}.json`;
-execFileSync("node", ["scripts/pdf-outline.mjs", pdf, "--split", split, "--json", tmp], { stdio: "ignore" });
+execFileSync("node", ["scripts/pdf-outline.mjs", pdf, "--split", split, "--json", tmp], {
+  stdio: "ignore",
+});
 const paras = JSON.parse(readFileSync(tmp, "utf8"));
 const base = JSON.parse(readFileSync("data/resumes/mern/master.json", "utf8"));
 
 const isBold = (p) => /Bold/.test(p.font);
 const isItalic = (p) => /Italic/.test(p.font);
 const plain = (t) => t.replace(/\*+/g, "").replace(/\s+/g, " ").trim();
-const slug = (t) => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const slug = (t) =>
+  t
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
 
 // ---- sections ------------------------------------------------------------------------------
 const SECTION = [
@@ -42,7 +48,9 @@ const sections = { summary: [], skills: [], experience: [], projects: [], educat
 for (const col of [0, 1]) {
   let cur = null;
   for (const p of paras.filter((q) => q.col === col)) {
-    const sec = SECTION.find(([re]) => re.test(p.text.trim()) && (p.isHeading || /Bold/.test(p.font) && p.size >= 9.9));
+    const sec = SECTION.find(
+      ([re]) => re.test(p.text.trim()) && (p.isHeading || (/Bold/.test(p.font) && p.size >= 9.9)),
+    );
     if (sec) {
       cur = sec[1];
       continue;
@@ -68,7 +76,11 @@ function parseRange(text) {
   return { startDate: one(a), endDate: one(b) };
 }
 const isDateLine = (t) => /(\d{4}|\d{2}\/\d{4}).*(–|-).*(Present|\d{4})/.test(t) && t.length < 40;
-const sentences = (t) => t.split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/).map((s) => s.trim()).filter(Boolean);
+const sentences = (t) =>
+  t
+    .split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/)
+    .map((s) => s.trim())
+    .filter(Boolean);
 
 const CAT_RULES = [
   [/^(core|programming) languages/i, "languages"],
@@ -115,7 +127,12 @@ function addCategory(label, text, bulletStyle, lineTexts) {
     const name = raw.replace(/^•\s*/, "").trim();
     if (!name || seen.has(name.toLowerCase())) continue;
     seen.add(name.toLowerCase());
-    skills.push({ id: `skill-${slug(id.replace("cat-", ""))}-${slug(name)}`, name, categoryId: id, aliases: [] });
+    skills.push({
+      id: `skill-${slug(id.replace("cat-", ""))}-${slug(name)}`,
+      name,
+      categoryId: id,
+      aliases: [],
+    });
   }
   // Inline "• item" rows: remember where the source resume ended each row (not for the cloud paragraph).
   if (bulletStyle === "inline" && role !== "cloud" && lineTexts?.length > 1) {
@@ -129,11 +146,16 @@ function addCategory(label, text, bulletStyle, lineTexts) {
 }
 const SERVICE_PLAIN = new Set(["DynamoDB", "S3", "CloudFront", "API Gateway"]);
 /** Service names as stored in the master: well-known ones plain, the rest prefixed with "AWS ". */
-const awsServices = (list) => list.split(/,\s*/).map((svc) => (SERVICE_PLAIN.has(svc) ? svc : `AWS ${svc}`));
+const awsServices = (list) =>
+  list.split(/,\s*/).map((svc) => (SERVICE_PLAIN.has(svc) ? svc : `AWS ${svc}`));
 /** "Azure, AWS (Amplify Gen 2, S3, ...)" → ["Azure", "AWS", "AWS Amplify Gen 2", "S3", ...] (MERN stores AWS services separately). */
 function foldCloud(text) {
   const m = text.match(/AWS \(([^)]*)\)/);
-  const parts = text.replace(/AWS \([^)]*\)/, "AWS").split(/,\s*/).map((s) => s.trim()).filter(Boolean);
+  const parts = text
+    .replace(/AWS \([^)]*\)/, "AWS")
+    .split(/,\s*/)
+    .map((s) => s.trim())
+    .filter(Boolean);
   const out = [];
   for (const p of parts) {
     out.push(p);
@@ -174,13 +196,23 @@ const experience = [];
   const list = sections.experience;
   let cur = null;
   const open = (company, title, dates) => {
-    cur = { id: `exp-${slug(company)}`, company, title, location: "", ...parseRange(dates), facts: [] };
+    cur = {
+      id: `exp-${slug(company)}`,
+      company,
+      title,
+      location: "",
+      ...parseRange(dates),
+      facts: [],
+    };
     experience.push(cur);
   };
   for (let i = 0; i < list.length; i++) {
     const p = list[i];
     if (p.bullet) {
-      cur.facts.push({ id: `fact-${cur.id.replace("exp-", "")}-${cur.facts.length + 1}`, text: p.text.trim() });
+      cur.facts.push({
+        id: `fact-${cur.id.replace("exp-", "")}-${cur.facts.length + 1}`,
+        text: p.text.trim(),
+      });
       continue;
     }
     if (template === "frontend") {
@@ -215,7 +247,10 @@ const projects = [];
   let cur = null;
   for (const p of sections.projects) {
     if (p.bullet) {
-      cur.facts.push({ id: `fact-${cur.id.replace("proj-", "p-")}-${cur.facts.length + 1}`, text: p.text.trim() });
+      cur.facts.push({
+        id: `fact-${cur.id.replace("proj-", "p-")}-${cur.facts.length + 1}`,
+        text: p.text.trim(),
+      });
     } else if (isBold(p) && !p.bullet) {
       cur = { id: `proj-${slug(plain(p.text)).split("-")[0]}`, name: plain(p.text), facts: [] };
       if (PROJECT_LINKS[cur.name]) cur.link = PROJECT_LINKS[cur.name];
@@ -245,18 +280,22 @@ const education = [];
 }
 
 // ---- person / summary --------------------------------------------------------------------
-const headline = plain(header.find((p) => isItalic(p) || p.size > 10.5 && p.size < 13 && !p.isHeading)?.text ?? "");
+const headline = plain(
+  header.find((p) => isItalic(p) || (p.size > 10.5 && p.size < 13 && !p.isHeading))?.text ?? "",
+);
 const contactText = header.map((p) => plain(p.text)).join(" ");
 const allText = paras.map((p) => plain(p.text)).join(" ");
 const location = /Lahore, Pakistan/.test(allText) ? "Lahore, Pakistan" : "Pakistan";
 const summaryText = plain(sections.summary.map((p) => p.text).join(" "));
 const summaryFacts = sentences(summaryText).map((text, i) => ({ id: `summary-${i + 1}`, text }));
-if (summaryFacts.map((f) => f.text).join(" ") !== summaryText) throw new Error("summary split lost text");
+if (summaryFacts.map((f) => f.text).join(" ") !== summaryText)
+  throw new Error("summary split lost text");
 
 // ---- tag facts with skill names found in their text -----------------------------------------
 const names = [...new Set(skills.map((s) => s.name))];
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const mentions = (text, name) => new RegExp(`(^|[^A-Za-z0-9+#])${esc(name)}([^A-Za-z0-9+#]|$)`, "i").test(text);
+const mentions = (text, name) =>
+  new RegExp(`(^|[^A-Za-z0-9+#])${esc(name)}([^A-Za-z0-9+#]|$)`, "i").test(text);
 for (const f of [...experience.flatMap((e) => e.facts), ...projects.flatMap((p) => p.facts)]) {
   f.skills = names.filter((n) => mentions(plain(f.text), n));
 }

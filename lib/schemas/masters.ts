@@ -23,4 +23,7 @@ export type MasterEntry = z.infer<typeof MasterEntrySchema>;
 export type MasterIndex = z.infer<typeof MasterIndexSchema>;
 
 /** What the browser needs to build the dropdown. */
-export type MasterOption = Pick<MasterEntry, "id" | "label" | "templateId" | "roleFamilies" | "description">;
+export type MasterOption = Pick<
+  MasterEntry,
+  "id" | "label" | "templateId" | "roleFamilies" | "description"
+>;

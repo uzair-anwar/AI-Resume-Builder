@@ -11,7 +11,10 @@ export function EducationSection({ resume, onChange }: Props) {
   return (
     <div className="grid gap-3">
       {resume.education.map((ed, ei) => (
-        <div key={ed.id} className="rounded-xl border border-zinc-200/80 p-3 dark:border-zinc-700/80">
+        <div
+          key={ed.id}
+          className="rounded-xl border border-zinc-200/80 p-3 dark:border-zinc-700/80"
+        >
           <label className="mb-2 block text-xs">
             <span className="text-zinc-500">Degree</span>
             <input

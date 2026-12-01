@@ -99,12 +99,9 @@ export function resolveProviderChain(
   allowFallback: boolean,
   cfg: ProviderEnvConfig,
 ): AiProviderId[] {
-  const configured = new Set(
-    listConfiguredProviders(cfg).map((p) => p.id),
-  );
+  const configured = new Set(listConfiguredProviders(cfg).map((p) => p.id));
 
-  const filterConfigured = (ids: AiProviderId[]) =>
-    ids.filter((id) => configured.has(id));
+  const filterConfigured = (ids: AiProviderId[]) => ids.filter((id) => configured.has(id));
 
   if (choice === "auto") {
     return filterConfigured(cfg.fallbackOrder);

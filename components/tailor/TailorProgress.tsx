@@ -5,11 +5,7 @@ import type { TailorStepId } from "@/lib/schemas/tailoring-steps";
 
 export type TailorStage = "idle" | "fetching" | "working" | "done";
 
-export type TailorProgressStepId =
-  | "fetch"
-  | TailorStepId
-  | "assemble"
-  | "preview";
+export type TailorProgressStepId = "fetch" | TailorStepId | "assemble" | "preview";
 
 type Props = {
   stage: TailorStage;
@@ -50,7 +46,11 @@ export function TailorProgress({ stage, viaUrl, activeStep, completedSteps }: Pr
   const doneCount = completedSteps.length;
   const total = visibleSteps.length;
   const basePercent = stage === "done" ? 100 : (doneCount / total) * 100;
-  const creeping = useCreep(stage === "working" && activeStep !== null, basePercent, basePercent + 12);
+  const creeping = useCreep(
+    stage === "working" && activeStep !== null,
+    basePercent,
+    basePercent + 12,
+  );
   const percent = stage === "done" ? 100 : stage === "fetching" ? creeping : creeping;
 
   if (stage === "idle") return null;
@@ -74,18 +74,11 @@ export function TailorProgress({ stage, viaUrl, activeStep, completedSteps }: Pr
   const working = stage === "working" || stage === "fetching";
 
   return (
-    <div
-      className="glass-panel w-full rounded-2xl p-5"
-      role="status"
-      aria-live="polite"
-    >
+    <div className="glass-panel w-full rounded-2xl p-5" role="status" aria-live="polite">
       <div className="mb-3 flex items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           {working ? (
-            <span
-              className="relative flex h-2.5 w-2.5"
-              aria-hidden
-            >
+            <span className="relative flex h-2.5 w-2.5" aria-hidden>
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-400 opacity-60" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-indigo-500" />
             </span>
@@ -129,9 +122,7 @@ export function TailorProgress({ stage, viaUrl, activeStep, completedSteps }: Pr
               }`}
             >
               <span
-                className={
-                  state === "active" ? "step-active-dot text-indigo-500" : "text-[10px]"
-                }
+                className={state === "active" ? "step-active-dot text-indigo-500" : "text-[10px]"}
                 aria-hidden
               >
                 {state === "done" ? "✓" : state === "active" ? "●" : "○"}

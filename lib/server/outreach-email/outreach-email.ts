@@ -66,11 +66,10 @@ function topSkillLine(view: ResumeView, max = 4): string {
 }
 
 function buildSubjectLine(roleTitle: string, candidateName: string, skills: string): string {
-  const stack = skills
-    .split(", ")
-    .slice(0, 2)
-    .join(" · ");
-  const withStack = stack ? `${roleTitle}: ${candidateName}, ${stack}` : `${roleTitle}: ${candidateName}`;
+  const stack = skills.split(", ").slice(0, 2).join(" · ");
+  const withStack = stack
+    ? `${roleTitle}: ${candidateName}, ${stack}`
+    : `${roleTitle}: ${candidateName}`;
   if (withStack.length <= 58) return withStack;
   return `${roleTitle}: ${candidateName}`;
 }
@@ -135,7 +134,10 @@ function outreachEmailUserPrompt(
     .map(
       (e) =>
         `${e.title} at ${e.company}:\n` +
-        e.bullets.slice(0, 2).map((b) => `  - ${redactContactDetails(b.text)}`).join("\n"),
+        e.bullets
+          .slice(0, 2)
+          .map((b) => `  - ${redactContactDetails(b.text)}`)
+          .join("\n"),
     )
     .join("\n\n");
 
@@ -202,9 +204,7 @@ export function buildDeterministicOutreachEmail(
   const proof =
     exp0 != null
       ? `At ${exp0.company}, I ${redactContactDetails(b1.charAt(0).toLowerCase() + b1.slice(1))}${
-          b2
-            ? ` I also ${redactContactDetails(b2.charAt(0).toLowerCase() + b2.slice(1))}`
-            : ""
+          b2 ? ` I also ${redactContactDetails(b2.charAt(0).toLowerCase() + b2.slice(1))}` : ""
         }`
       : redactContactDetails(b1);
 

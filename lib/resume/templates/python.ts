@@ -28,8 +28,23 @@ export const PYTHON_PROFILE: LayoutProfile = {
   headline: { style: "pipe", maxChars: 62 },
 };
 
-function heading(c: LayoutCtx, title: string, box: number, w: number, baseline: number, offset = 18.75): number {
-  c.text({ x: box - 0.16, y: baseline, text: title, size: 10, style: "bold", uppercase: true, spacing: 0.37 });
+function heading(
+  c: LayoutCtx,
+  title: string,
+  box: number,
+  w: number,
+  baseline: number,
+  offset = 18.75,
+): number {
+  c.text({
+    x: box - 0.16,
+    y: baseline,
+    text: title,
+    size: 10,
+    style: "bold",
+    uppercase: true,
+    spacing: 0.37,
+  });
   c.rect(box, baseline + 3, w, 1.5);
   return baseline + offset;
 }
@@ -38,7 +53,14 @@ function layout(view: ResumeView, c: LayoutCtx): void {
   const p = view.person;
 
   // Header: name + headline on one baseline, then one contact row
-  const nameW = c.text({ x: L.x, y: 46.5, text: p.name, size: 15.49, style: "bold", uppercase: true });
+  const nameW = c.text({
+    x: L.x,
+    y: 46.5,
+    text: p.name,
+    size: 15.49,
+    style: "bold",
+    uppercase: true,
+  });
   c.text({ x: L.x + nameW + 9.3, y: 46.5, text: view.headline, size: 10.99, style: "italic" });
   const items = [
     { kind: "mail" as const, text: p.email, link: `mailto:${p.email}` },
@@ -48,7 +70,15 @@ function layout(view: ResumeView, c: LayoutCtx): void {
   ];
   let x = L.box;
   for (const it of items) {
-    x = contactItem(c, { kind: it.kind, boxX: x, baseline: 66.75, text: it.text, gap: 5.3, link: it.link }) + 12.8;
+    x =
+      contactItem(c, {
+        kind: it.kind,
+        boxX: x,
+        baseline: 66.75,
+        text: it.text,
+        gap: 5.3,
+        link: it.link,
+      }) + 12.8;
   }
 
   // Left column: summary, skills, education
@@ -80,11 +110,22 @@ function layout(view: ResumeView, c: LayoutCtx): void {
   view.experience.forEach((exp) => {
     c.text({ x: R.x, y, text: exp.title, size: 9, style: "bold" });
     c.text({ x: R.x, y: y + LH, text: exp.company, size: 9, style: "italic" });
-    c.text({ x: R.x, y: y + LH + 13.5, text: formatDates(exp.startDate, exp.endDate, "short-month"), size: 9 });
+    c.text({
+      x: R.x,
+      y: y + LH + 13.5,
+      text: formatDates(exp.startDate, exp.endDate, "short-month"),
+      size: 9,
+    });
     let by = y + LH + 13.5 + 12.75;
     exp.bullets.forEach((b) => {
       drawMarker(c, "dot", R.box + 0.75, by);
-      by = c.paragraph({ text: b.text, x: R.x + BULLET_INDENT, y: by, width: R.w - BULLET_INDENT, justify: true }).next;
+      by = c.paragraph({
+        text: b.text,
+        x: R.x + BULLET_INDENT,
+        y: by,
+        width: R.w - BULLET_INDENT,
+        justify: true,
+      }).next;
     });
     last = by - LH;
     y = last + 18.75;
@@ -93,7 +134,14 @@ function layout(view: ResumeView, c: LayoutCtx): void {
 
   y = heading(c, "Projects", R.box, R.rule, last + 23.25, 19.5);
   view.projects.forEach((proj) => {
-    const w = c.text({ x: R.x, y, text: proj.name, size: 9, style: "bold", link: proj.link || undefined });
+    const w = c.text({
+      x: R.x,
+      y,
+      text: proj.name,
+      size: 9,
+      style: "bold",
+      link: proj.link || undefined,
+    });
     if (proj.link) c.icon("chain", R.x + w + 4, y - 7.2, 7, 7);
     let by = y;
     if (proj.tagline) {
@@ -104,7 +152,13 @@ function layout(view: ResumeView, c: LayoutCtx): void {
     const bullets = proj.bullets?.length ? proj.bullets.map((b) => b.text) : [proj.description];
     bullets.forEach((text) => {
       drawMarker(c, "dot", R.box + 0.75, by);
-      by = c.paragraph({ text, x: R.x + BULLET_INDENT, y: by, width: R.w - BULLET_INDENT, justify: true }).next;
+      by = c.paragraph({
+        text,
+        x: R.x + BULLET_INDENT,
+        y: by,
+        width: R.w - BULLET_INDENT,
+        justify: true,
+      }).next;
     });
     last = by - LH;
     y = last + 18.75;

@@ -13,15 +13,7 @@ import { shortJobTitleForFilename } from "@/lib/shared/job-title";
 export type ExtractResult = {
   title?: string;
   description: string;
-  source:
-    | "greenhouse"
-    | "lever"
-    | "ashby"
-    | "zoho"
-    | "jsonld"
-    | "embedded"
-    | "html"
-    | "paste";
+  source: "greenhouse" | "lever" | "ashby" | "zoho" | "jsonld" | "embedded" | "html" | "paste";
   warnings: string[];
 };
 

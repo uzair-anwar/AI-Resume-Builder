@@ -12,9 +12,9 @@ export function buildSkillsView(
   selectedSkillIds: string[],
   categoryOrder: string[],
 ): ResumeView["skills"] {
-  const order = [
-    ...new Set([...categoryOrder, ...resume.skillCategories.map((c) => c.id)]),
-  ].filter((id) => resume.skillCategories.some((c) => c.id === id));
+  const order = [...new Set([...categoryOrder, ...resume.skillCategories.map((c) => c.id)])].filter(
+    (id) => resume.skillCategories.some((c) => c.id === id),
+  );
 
   return buildSkillInputs(resume, selectedSkillIds, order).map((cat) => {
     const def = resume.skillCategories.find((c) => c.id === cat.categoryId)!;
@@ -112,8 +112,7 @@ export function buildChanges(resume: MasterResume, tailored: TailoringResult) {
     const src = resume.projects.find((x) => x.id === p.projectId);
     if (!src) continue;
     const original = src.facts.map((f) => f.text).join("\n");
-    const same =
-      original.replace(/\s+/g, " ").trim() === p.description.replace(/\s+/g, " ").trim();
+    const same = original.replace(/\s+/g, " ").trim() === p.description.replace(/\s+/g, " ").trim();
     if (!same) {
       changes.push({
         factId: `project:${p.projectId}`,

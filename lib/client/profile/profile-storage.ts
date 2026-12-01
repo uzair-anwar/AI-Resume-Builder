@@ -14,7 +14,9 @@ function readKey(key: string): ProfileOverride | null {
 export function loadProfileOverride(masterId: string = LEGACY_MASTER_ID): ProfileOverride | null {
   if (typeof window === "undefined") return null;
   try {
-    return readKey(keyFor(masterId)) ?? (masterId === LEGACY_MASTER_ID ? readKey(LEGACY_KEY) : null);
+    return (
+      readKey(keyFor(masterId)) ?? (masterId === LEGACY_MASTER_ID ? readKey(LEGACY_KEY) : null)
+    );
   } catch {
     return null;
   }

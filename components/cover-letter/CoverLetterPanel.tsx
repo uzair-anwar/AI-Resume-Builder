@@ -39,14 +39,13 @@ export function CoverLetterPanel({
   const [copied, setCopied] = useState(false);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
 
-  const activeText =
-    !coverLetter
-      ? ""
-      : activeTab === "standard"
-        ? coverLetter.standard
-        : activeTab === "shortMessage"
-          ? coverLetter.shortMessage
-          : coverLetter.talkingPoints.map((pt) => `• ${pt}`).join("\n");
+  const activeText = !coverLetter
+    ? ""
+    : activeTab === "standard"
+      ? coverLetter.standard
+      : activeTab === "shortMessage"
+        ? coverLetter.shortMessage
+        : coverLetter.talkingPoints.map((pt) => `• ${pt}`).join("\n");
 
   const handleCopy = async () => {
     if (!activeText) return;
@@ -89,7 +88,8 @@ export function CoverLetterPanel({
             Grounded Cover Letter & Recruiter Outreach
           </h2>
           <p className="text-xs text-zinc-500">
-            One-click generation grounded in your tailored resume (Standard Letter, Wellfound/LinkedIn DM, and Interview Talking Points).
+            One-click generation grounded in your tailored resume (Standard Letter,
+            Wellfound/LinkedIn DM, and Interview Talking Points).
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">

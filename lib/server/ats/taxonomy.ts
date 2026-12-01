@@ -35,8 +35,7 @@ export function registerDynamicTaxonomyTerm(
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "")
       .slice(0, 48) || "jd-term";
-  const mappedKind: TaxonomyTerm["kind"] =
-    kind === "industry" ? "concept" : (kind ?? "concept");
+  const mappedKind: TaxonomyTerm["kind"] = kind === "industry" ? "concept" : (kind ?? "concept");
   const term: TaxonomyTerm = {
     id: `jd-${id}`,
     canonical: canonical.trim(),
@@ -100,9 +99,7 @@ export function findTaxonomyTermByName(termOrAlias: string): TaxonomyTerm | unde
   const hay = normalizeText(termOrAlias);
   const hit = (terms: TaxonomyTerm[]) =>
     terms.find(
-      (t) =>
-        normalizeText(t.canonical) === hay ||
-        t.aliases.some((a) => normalizeText(a) === hay),
+      (t) => normalizeText(t.canonical) === hay || t.aliases.some((a) => normalizeText(a) === hay),
     );
   return hit(dynamicTerms) ?? hit(loadTaxonomy().terms);
 }

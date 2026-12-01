@@ -33,18 +33,24 @@ function reflowSingleParagraph(text: string): string {
   }
 
   let signOff = "";
-  const close = rest.match(
-    /\s+(Best regards,|Best,|Thanks,|Thank you,|Regards,)\s+(.+)$/i,
-  );
+  const close = rest.match(/\s+(Best regards,|Best,|Thanks,|Thank you,|Regards,)\s+(.+)$/i);
   if (close && close.index != null) {
     rest = rest.slice(0, close.index).trim();
     signOff = `\n\n${close[1]}\n${close[2]!.trim()}`;
   }
 
-  const sentences = rest.match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g)?.map((s) => s.trim()).filter(Boolean) ?? [rest];
+  const sentences = rest
+    .match(/[^.!?]+[.!?]+(?:\s|$)|[^.!?]+$/g)
+    ?.map((s) => s.trim())
+    .filter(Boolean) ?? [rest];
   const paragraphs: string[] = [];
   for (let i = 0; i < sentences.length; i += 2) {
-    paragraphs.push(sentences.slice(i, i + 2).join(" ").trim());
+    paragraphs.push(
+      sentences
+        .slice(i, i + 2)
+        .join(" ")
+        .trim(),
+    );
   }
 
   return `${greeting}${paragraphs.join("\n\n")}${signOff}`.trim();

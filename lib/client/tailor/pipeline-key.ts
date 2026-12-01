@@ -13,10 +13,7 @@ export type PipelineKeyInput = {
 
 export function buildPipelineKey(input: PipelineKeyInput): string {
   const providerModels = Object.fromEntries(
-    input.serverProviders.map((p) => [
-      p.id,
-      input.modelsByProvider[p.id] ?? p.defaultModelId,
-    ]),
+    input.serverProviders.map((p) => [p.id, input.modelsByProvider[p.id] ?? p.defaultModelId]),
   );
   return JSON.stringify({
     masterId: input.masterId ?? "",

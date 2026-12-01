@@ -108,11 +108,17 @@ export function richHtmlToMarkup(root: HTMLElement): string {
   }
 
   const hasBlockDivs = blockChildren.some(
-    (n) => n.nodeType === Node.ELEMENT_NODE && ["DIV", "P", "UL", "OL"].includes((n as HTMLElement).tagName),
+    (n) =>
+      n.nodeType === Node.ELEMENT_NODE &&
+      ["DIV", "P", "UL", "OL"].includes((n as HTMLElement).tagName),
   );
 
   if (!hasBlockDivs) {
-    return inlineFromChildren(root as unknown as HTMLElement, { bold: false, italic: false, small: false })
+    return inlineFromChildren(root as unknown as HTMLElement, {
+      bold: false,
+      italic: false,
+      small: false,
+    })
       .replace(/\n{3,}/g, "\n\n")
       .trimEnd();
   }
@@ -134,7 +140,10 @@ export function richHtmlToMarkup(root: HTMLElement): string {
     lines.push(line);
   }
 
-  return lines.join("\n").replace(/\n{3,}/g, "\n\n").trimEnd();
+  return lines
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trimEnd();
 }
 
 /** Plain length from markup (for line budgeting). */

@@ -57,7 +57,10 @@ function stripDanglingTail(text: string): string {
   for (let i = 0; i < 6; i++) {
     const next = out
       .replace(/[,;:\s]+$/, "")
-      .replace(/\s+(?:and|or|with|including|of|to|the|a|an|in|for|on|by|as|via|using|across|from)$/i, "")
+      .replace(
+        /\s+(?:and|or|with|including|of|to|the|a|an|in|for|on|by|as|via|using|across|from)$/i,
+        "",
+      )
       .replace(/,\s*(?:including|ability to)$/i, "");
     if (next === out) break;
     out = next;

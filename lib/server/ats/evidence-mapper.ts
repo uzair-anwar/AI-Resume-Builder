@@ -263,7 +263,8 @@ const REWRITE_GUIDANCE: Record<RewriteMode, string> = {
   bridge: "Rewrite: re-word toward the bridge terms, same underlying work",
   reframe:
     "Rewrite: LOW JD overlap, you MAY rewrite fully around this role's most JD-relevant angle using only this role's verified facts/skills",
-  polish: "Rewrite: no JD terms apply, keep the original meaning and only tighten the wording (strong verb, clear outcome)",
+  polish:
+    "Rewrite: no JD terms apply, keep the original meaning and only tighten the wording (strong verb, clear outcome)",
 };
 
 /**
@@ -310,7 +311,9 @@ export function formatFactWithEvidence(
   if (includeRewriteMode) {
     hints.push(REWRITE_GUIDANCE[modeOverride ?? ev.rewriteMode]);
     if (ev.hasMetrics) {
-      hints.push("REQUIRED METRIC — include every number from the source fact in this bullet (XYZ measured-by Y)");
+      hints.push(
+        "REQUIRED METRIC — include every number from the source fact in this bullet (XYZ measured-by Y)",
+      );
     }
   }
   const lineTag = maxLines ? `max ~${maxLines} lines` : "";

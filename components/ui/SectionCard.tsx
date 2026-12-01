@@ -19,10 +19,7 @@ export function SectionCard({
   id,
 }: Props) {
   return (
-    <section
-      id={id}
-      className={`glass-panel rounded-2xl p-5 sm:p-6 ${className}`}
-    >
+    <section id={id} className={`glass-panel rounded-2xl p-5 sm:p-6 ${className}`}>
       {title ? (
         <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 flex-1">

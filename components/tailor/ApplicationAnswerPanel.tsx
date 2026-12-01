@@ -62,10 +62,7 @@ export function ApplicationAnswerPanel({
   const [copied, setCopied] = useState(false);
 
   const canAsk =
-    !tailorLoading &&
-    !loading &&
-    jobDescription.length >= 50 &&
-    questionInput.trim().length >= 5;
+    !tailorLoading && !loading && jobDescription.length >= 50 && questionInput.trim().length >= 5;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -127,8 +124,8 @@ export function ApplicationAnswerPanel({
           <p className="section-label">Application Q&amp;A</p>
           <h2 className="mt-1 text-base font-semibold">Recruiter question coach</h2>
           <p className="mt-1 text-xs text-zinc-500">
-            Put the recruiter question first; add optional instructions below (tone, word limit, format).
-            We send both to the coach with your tailored resume and this job description.
+            Put the recruiter question first; add optional instructions below (tone, word limit,
+            format). We send both to the coach with your tailored resume and this job description.
           </p>
         </div>
         <span
@@ -157,10 +154,15 @@ export function ApplicationAnswerPanel({
               />
             </label>
             <p className="text-xs text-zinc-500">
-              Question on the first lines; add a blank line, then any instructions you want. One box per request.
+              Question on the first lines; add a blank line, then any instructions you want. One box
+              per request.
               {!resume ? " Tailor your resume first for the strongest evidence." : null}
             </p>
-            <button type="submit" disabled={!canAsk} className="btn-primary !px-3.5 !py-1.5 !text-xs">
+            <button
+              type="submit"
+              disabled={!canAsk}
+              className="btn-primary !px-3.5 !py-1.5 !text-xs"
+            >
               {loading ? "Generating tailored answer…" : "Get tailored answer"}
             </button>
           </form>
@@ -173,7 +175,9 @@ export function ApplicationAnswerPanel({
 
           {activeQuestion ? (
             <div className="rounded-xl border border-zinc-200 bg-zinc-50/80 p-4 dark:border-zinc-700 dark:bg-zinc-900/40">
-              <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">Your prompt</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
+                Your prompt
+              </p>
               <p className="mt-1 whitespace-pre-wrap text-sm text-zinc-800 dark:text-zinc-200">
                 {activeQuestion}
               </p>

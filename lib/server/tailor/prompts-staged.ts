@@ -40,7 +40,9 @@ export function summaryUserPrompt(
     .map((f) => formatFactWithEvidence(f, analysis, undefined, redactContactDetails(f.text)))
     .join("\n");
   const tiers = skillEvidenceTiers(resume);
-  const hasNumbers = resume.summaryFacts.some((f) => /\d/.test(f.text.replace(/\d\+?\s*years?/i, "")));
+  const hasNumbers = resume.summaryFacts.some((f) =>
+    /\d/.test(f.text.replace(/\d\+?\s*years?/i, "")),
+  );
   const summaryLines = summaryLineCap(analysis.lineBudgets);
   const maxChars = maxCharsForLines(summaryLines);
 
@@ -101,16 +103,10 @@ export function experienceUserPrompt(
   );
   const minBullets = Math.max(1, exp.facts.length - 1);
 
-  const roleSkills = [
-    ...new Set(exp.facts.flatMap((f) => f.skills ?? [])),
-  ].slice(0, 15);
+  const roleSkills = [...new Set(exp.facts.flatMap((f) => f.skills ?? []))].slice(0, 15);
 
-  const metricFactIds = exp.facts
-    .filter((f) => /\d/.test(f.text))
-    .map((f) => f.id);
-  const metricTarget = metricFactIds.length
-    ? Math.max(1, Math.ceil(exp.facts.length / 2))
-    : 0;
+  const metricFactIds = exp.facts.filter((f) => /\d/.test(f.text)).map((f) => f.id);
+  const metricTarget = metricFactIds.length ? Math.max(1, Math.ceil(exp.facts.length / 2)) : 0;
 
   return `Rewrite experience bullets for ${exp.company} using the Google XYZ formula (Accomplished X, measured by Y, by doing Z).
 
@@ -133,7 +129,10 @@ Output & Structural Requirements:
 - Follow each fact's "Rewrite:" level. Most bullets should stay close to the original meaning. Only facts tagged "LOW JD overlap" may be fully rewritten (new structure and emphasis, or merged with a sibling fact via several sourceFactIds), and even then only from this role's verified facts and skills: never new tools, employers, scope claims, metrics or outcomes.
 - If a fact has no number, describe the scope or outcome the fact already implies in words. Never write a percentage, time or count that is not in the source fact.
 
-${phraseInstructions(exp.facts.map((f) => f.id), planPhrasePlacements(resume, analysis))}
+${phraseInstructions(
+  exp.facts.map((f) => f.id),
+  planPhrasePlacements(resume, analysis),
+)}
 
 Skills demonstrated in this role: ${roleSkills.join(", ") || "see facts"}
 
@@ -174,9 +173,7 @@ export function skillsOrderUserPrompt(
   analysis: JobAnalysis,
   family: RoleFamily,
 ): string {
-  const categories = resume.skillCategories
-    .map((c) => `${c.id}: ${c.label}`)
-    .join("\n");
+  const categories = resume.skillCategories.map((c) => `${c.id}: ${c.label}`).join("\n");
 
   return `Reorder skills for maximum ATS match without changing the skill set.
 
@@ -235,7 +232,10 @@ ${formatNote}
 - Weave in the [JD keywords to include] and [Terminology bridge] annotations where natural.
 - "sourceFactIds" must list the fact IDs used from below.
 
-${phraseInstructions(proj.facts.map((f) => f.id), planPhrasePlacements(resume, analysis))}
+${phraseInstructions(
+  proj.facts.map((f) => f.id),
+  planPhrasePlacements(resume, analysis),
+)}
 
 Verified project facts (with JD evidence mapping):
 ${facts}

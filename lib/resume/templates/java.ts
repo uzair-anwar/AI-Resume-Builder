@@ -26,14 +26,29 @@ export const JAVA_PROFILE: LayoutProfile = {
   projectWidth: L.w - BULLET_INDENT,
   bulletWidth: L.w - BULLET_INDENT,
   projectBulletWidth: L.w - BULLET_INDENT,
-  skills: { sep: " • ", cloudSep: " • ", foldAws: "inplace", labelInline: false, markerIndent: 8.09, inlineInset: 2.1 },
+  skills: {
+    sep: " • ",
+    cloudSep: " • ",
+    foldAws: "inplace",
+    labelInline: false,
+    markerIndent: 8.09,
+    inlineInset: 2.1,
+  },
   projectStyle: "bullets",
   headline: { style: "pipe", maxChars: 72 },
 };
 
 function bar(c: LayoutCtx, title: string, box: number, w: number, top: number): number {
   c.rect(box, top, w, 16.5, "#000000", { opacity: 0.07 });
-  c.text({ x: box + w / 2, y: top + 12, text: title, size: 10.5, style: "bold", align: "center", spacing: 0.335 });
+  c.text({
+    x: box + w / 2,
+    y: top + 12,
+    text: title,
+    size: 10.5,
+    style: "bold",
+    align: "center",
+    spacing: 0.335,
+  });
   return top + 28.75;
 }
 
@@ -41,7 +56,15 @@ function layout(view: ResumeView, c: LayoutCtx): void {
   const p = view.person;
 
   // Header (centred)
-  c.text({ x: CENTER, y: 41.25, text: p.name, size: 16.99, style: "bold", uppercase: true, align: "center" });
+  c.text({
+    x: CENTER,
+    y: 41.25,
+    text: p.name,
+    size: 16.99,
+    style: "bold",
+    uppercase: true,
+    align: "center",
+  });
   c.text({ x: CENTER, y: 57, text: view.headline, size: 10.99, align: "center" });
   const items = [
     { kind: "pin" as const, text: p.location, link: undefined },
@@ -50,10 +73,19 @@ function layout(view: ResumeView, c: LayoutCtx): void {
     { kind: "github" as const, text: stripUrl(p.github), link: p.github },
   ];
   const GAP = 9;
-  const total = items.reduce((a, it) => a + contactWidth(c, it.text, 4.88), 0) + GAP * (items.length - 1);
+  const total =
+    items.reduce((a, it) => a + contactWidth(c, it.text, 4.88), 0) + GAP * (items.length - 1);
   let x = CENTER - total / 2;
   for (const it of items) {
-    x = contactItem(c, { kind: it.kind, boxX: x, baseline: 76.5, text: it.text, gap: 4.88, link: it.link }) + GAP;
+    x =
+      contactItem(c, {
+        kind: it.kind,
+        boxX: x,
+        baseline: 76.5,
+        text: it.text,
+        gap: 4.88,
+        link: it.link,
+      }) + GAP;
   }
 
   // Left column
@@ -69,11 +101,21 @@ function layout(view: ResumeView, c: LayoutCtx): void {
       ],
       size: 9,
     });
-    c.text({ x: L.x, y: y + 12, text: formatDates(exp.startDate, exp.endDate, "short-month"), size: 9 });
+    c.text({
+      x: L.x,
+      y: y + 12,
+      text: formatDates(exp.startDate, exp.endDate, "short-month"),
+      size: 9,
+    });
     let by = y + 23.25;
     exp.bullets.forEach((b) => {
       drawMarker(c, "dot", L.box + 0.75, by);
-      by = c.paragraph({ text: b.text, x: L.x + BULLET_INDENT, y: by, width: L.w - BULLET_INDENT }).next;
+      by = c.paragraph({
+        text: b.text,
+        x: L.x + BULLET_INDENT,
+        y: by,
+        width: L.w - BULLET_INDENT,
+      }).next;
     });
     last = by - LH;
     y = last + 15.75;
@@ -82,7 +124,14 @@ function layout(view: ResumeView, c: LayoutCtx): void {
 
   y = bar(c, "Projects", L.box, L.bar, last + SECTION_GAP);
   view.projects.forEach((proj) => {
-    const w = c.text({ x: L.x, y, text: proj.name, size: 9, style: "bold", link: proj.link || undefined });
+    const w = c.text({
+      x: L.x,
+      y,
+      text: proj.name,
+      size: 9,
+      style: "bold",
+      link: proj.link || undefined,
+    });
     if (proj.link) c.icon("chain", L.x + w + 4, y - 7.2, 7, 7);
     let by = y;
     if (proj.tagline) {
@@ -93,7 +142,13 @@ function layout(view: ResumeView, c: LayoutCtx): void {
     const bullets = proj.bullets?.length ? proj.bullets.map((b) => b.text) : [proj.description];
     bullets.forEach((text) => {
       drawMarker(c, "dot", L.box + 0.75, by);
-      by = c.paragraph({ text, x: L.x + BULLET_INDENT, y: by, width: L.w - BULLET_INDENT, justify: true }).next;
+      by = c.paragraph({
+        text,
+        x: L.x + BULLET_INDENT,
+        y: by,
+        width: L.w - BULLET_INDENT,
+        justify: true,
+      }).next;
     });
     last = by - LH;
     y = last + 15.75;

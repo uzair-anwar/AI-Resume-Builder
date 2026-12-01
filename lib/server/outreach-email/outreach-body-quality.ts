@@ -8,7 +8,10 @@ export function sanitizeOutreachBody(body: string): string {
   t = t.replace(/\b(?:com|io|dev|co|org|net|app)\/[^\s)>]+/gi, "");
   t = t.replace(/\(\s*\)/g, "");
   t = t.replace(/^\s*\)\s*/gm, "");
-  t = t.split("\n").map((line) => line.replace(/^\s*and\s+(?=[a-z])/i, "I ")).join("\n");
+  t = t
+    .split("\n")
+    .map((line) => line.replace(/^\s*and\s+(?=[a-z])/i, "I "))
+    .join("\n");
   t = t.replace(/[ \t]+\n/g, "\n");
   t = t.replace(/\n[ \t]+/g, "\n");
   t = t.replace(/[ \t]{2,}/g, " ");
@@ -38,7 +41,8 @@ export function outreachBodyQualityIssues(
   if (/^\s*(Hello|Hi)[^,\n]*,?\s*\n\n\s*[a-z]{0,6}\//im.test(t)) {
     issues.push({
       code: "BODY_FRAGMENT",
-      message: "Second paragraph must not start with a URL path; write a full sentence about the role.",
+      message:
+        "Second paragraph must not start with a URL path; write a full sentence about the role.",
     });
   }
   if (!/(Best,|Thanks,|Regards,)/i.test(t)) {
@@ -49,7 +53,10 @@ export function outreachBodyQualityIssues(
   }
   const afterGreet = t.replace(/^\s*(Hello|Hi[^\n]*,)\s*/i, "");
   if (afterGreet.length > 0 && /^[a-z]/.test(afterGreet)) {
-    issues.push({ code: "BODY_OPEN", message: "First sentence after greeting must start with a capital letter." });
+    issues.push({
+      code: "BODY_OPEN",
+      message: "First sentence after greeting must start with a capital letter.",
+    });
   }
   return issues;
 }

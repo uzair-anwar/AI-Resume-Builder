@@ -16,7 +16,11 @@ import { finalizeResumeHeadline } from "@/lib/server/ats/headline-align";
 import { detectRoleFamily } from "@/lib/server/ats/role-families";
 import { polishTailoringResult } from "@/lib/server/resume/polish-resume-copy";
 import { repairTailoring } from "@/lib/server/resume/validate-tailoring";
-import { mergePrevious, runTailorStep, stagedToTailoringResult } from "@/lib/server/tailor/tailor-steps/run-step";
+import {
+  mergePrevious,
+  runTailorStep,
+  stagedToTailoringResult,
+} from "@/lib/server/tailor/tailor-steps/run-step";
 import type { TailorAiOptions } from "@/lib/server/tailor/tailor-steps/run-ai-structured";
 
 export async function runStagedTailorPipeline(
@@ -27,10 +31,7 @@ export async function runStagedTailorPipeline(
   const { master: workingResume, tailoring, analysis } = prepareTailoringWorkspace(resume, jobText);
   let state: TailorStepPrevious = {};
   const warnings: string[] = [];
-  if (
-    resume.projects.length > RESUME_MAX_PROJECTS &&
-    analysis.selectedProjectIds?.length
-  ) {
+  if (resume.projects.length > RESUME_MAX_PROJECTS && analysis.selectedProjectIds?.length) {
     warnings.push(
       `Projects on this resume (JD fit): ${selectedProjectLabel(workingResume, analysis.selectedProjectIds)}.`,
     );
@@ -90,9 +91,7 @@ export async function runStagedTailorPipeline(
     warnings: [
       ...warnings,
       ...(report.count
-        ? [
-            `Layout guardrails adjusted ${report.count} item(s) to fit the one-page template.`,
-          ]
+        ? [`Layout guardrails adjusted ${report.count} item(s) to fit the one-page template.`]
         : []),
     ],
     usedFallback: false,

@@ -15,9 +15,7 @@ export function saveModelForProvider(id: AiProviderId, modelId: string) {
   localStorage.setItem(key(id), sanitizeProviderModel(id, modelId));
 }
 
-export function loadAllProviderModels(
-  ids: AiProviderId[],
-): Partial<Record<AiProviderId, string>> {
+export function loadAllProviderModels(ids: AiProviderId[]): Partial<Record<AiProviderId, string>> {
   const out: Partial<Record<AiProviderId, string>> = {};
   for (const id of ids) out[id] = loadModelForProvider(id);
   return out;

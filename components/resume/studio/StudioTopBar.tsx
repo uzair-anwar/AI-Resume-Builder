@@ -9,6 +9,7 @@ import { ResumeDocument } from "@/components/resume/ResumeDocument";
 import { sanitizePdfDownloadName } from "@/lib/shared/format";
 import { defaultResumePdfBasename } from "@/lib/shared/job-title";
 import { getTemplate } from "@/lib/resume/templates/registry";
+import { ThemeToggle } from "@/components/theme/ThemeToggle";
 
 type Props = {
   resume: ResumeView;
@@ -129,6 +130,7 @@ export function StudioTopBar({
         <span className="w-8 tabular-nums">{zoomPercent}%</span>
       </label>
       {pageBadge}
+      <ThemeToggle className="!h-9 !w-9 shrink-0" />
       <button
         type="button"
         className="btn-primary !text-sm"

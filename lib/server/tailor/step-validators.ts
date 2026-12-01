@@ -240,8 +240,7 @@ export function validateProjectStep(
   const description = nt(parsed.data.description);
   const original = src.facts.map((f) => f.text).join(" ");
   const baseMax = analysis.lineBudgets.projects[projectId] ?? 5;
-  const max =
-    baseMax + (activeProfile().projectStyle === "bullets" ? 3 : 1);
+  const max = baseMax + (activeProfile().projectStyle === "bullets" ? 3 : 1);
   const srcNums = extractNumbers(original);
   if (
     hasForeignTerm(description, analysis) ||

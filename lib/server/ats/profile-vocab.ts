@@ -67,7 +67,10 @@ export function isTermMatched(term: string, resume: MasterResume): boolean {
   }
 
   const escaped = hay.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  if (hay.length >= 3 && new RegExp(`(?<![A-Za-z0-9])${escaped}(?![A-Za-z0-9])`, "i").test(corpus)) {
+  if (
+    hay.length >= 3 &&
+    new RegExp(`(?<![A-Za-z0-9])${escaped}(?![A-Za-z0-9])`, "i").test(corpus)
+  ) {
     return true;
   }
 

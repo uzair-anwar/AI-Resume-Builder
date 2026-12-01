@@ -26,7 +26,9 @@ export function ResumeEditor({ resume, onChange, budgets }: Props) {
       </div>
       <ProjectsSection resume={resume} onChange={onChange} />
       <div>
-        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">Education</h3>
+        <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+          Education
+        </h3>
         <EducationSection resume={resume} onChange={onChange} />
       </div>
     </div>
