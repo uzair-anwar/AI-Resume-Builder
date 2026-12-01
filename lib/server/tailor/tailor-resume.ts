@@ -1,7 +1,7 @@
 import "server-only";
 import type { MasterResume } from "@/lib/schemas/resume";
 import type { TailorResponse } from "@/lib/schemas/tailoring";
-import { readProviderEnv, resolveProviderChain } from "@/lib/ai/provider-config";
+import { readProviderEnv, resolveAllowProviderFallback, resolveProviderChain } from "@/lib/ai/provider-config";
 import { deterministicTailor } from "./deterministic-tailor";
 import { tailorResumeStagedOrFallback } from "./tailor-steps/pipeline";
 import type { TailorAiOptions } from "./tailor-steps/run-ai-structured";
@@ -16,7 +16,7 @@ export async function tailorResume(
   const cfg = readProviderEnv();
   const chain = resolveProviderChain(
     ai.provider ?? "auto",
-    Boolean(ai.allowProviderFallback),
+    resolveAllowProviderFallback(ai.allowProviderFallback),
     cfg,
   );
 

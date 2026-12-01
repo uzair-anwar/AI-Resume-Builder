@@ -77,6 +77,11 @@ export function listConfiguredProviders(cfg: ProviderEnvConfig): AiProviderCatal
   return metas;
 }
 
+/** Fallback is on unless the client explicitly turns it off. */
+export function resolveAllowProviderFallback(allow?: boolean): boolean {
+  return allow !== false;
+}
+
 export function resolveProviderChain(
   choice: "auto" | AiProviderId,
   allowFallback: boolean,

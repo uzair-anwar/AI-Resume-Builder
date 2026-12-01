@@ -169,23 +169,19 @@ export async function runTailorStep(
     const projects: NonNullable<TailorStepPartial["projects"]> = [];
     let lastUsage = undefined;
     for (const proj of resume.projects) {
-      const callProject = () =>
-        runStructuredAiCall({
-          ai,
-          messages: [
-            { role: "system", content: projectSystemPrompt() },
-            {
-              role: "user",
-              content: projectUserPrompt(jobText, resume, proj.id, analysis, family),
-            },
-          ],
-          jsonSchema: PROJECT_JSON_SCHEMA,
-          maxTokens: 700,
-          validate: (raw) => validateProjectStep(raw, resume, analysis, proj.id),
-        });
-      let result = await callProject();
-      // Providers can fail transiently (rate limit, 5xx) before returning any text — try once more.
-      if (!result.ok && result.lastRaw === undefined) result = await callProject();
+      const result = await runStructuredAiCall({
+        ai,
+        messages: [
+          { role: "system", content: projectSystemPrompt() },
+          {
+            role: "user",
+            content: projectUserPrompt(jobText, resume, proj.id, analysis, family),
+          },
+        ],
+        jsonSchema: PROJECT_JSON_SCHEMA,
+        maxTokens: 700,
+        validate: (raw) => validateProjectStep(raw, resume, analysis, proj.id),
+      });
       if (result.ok) {
         projects.push({
           projectId: proj.id,

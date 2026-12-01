@@ -56,9 +56,8 @@ export async function completeStructuredWithFallback(
       if (e.code === "RATE_LIMIT") {
         markProviderCooldown(nextId, e.retryAfterSec ?? 30);
       }
-      if (!isRetryableError(e)) {
-        throw e;
-      }
+      // Bad model config / parse errors — try the next provider instead of ending the tailor call.
+      continue;
     }
   }
 

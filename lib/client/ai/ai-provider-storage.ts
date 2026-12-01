@@ -19,8 +19,10 @@ export function saveAiProviderChoice(choice: AiProviderChoice) {
 }
 
 export function loadAllowProviderFallback(): boolean {
-  if (typeof window === "undefined") return false;
-  return localStorage.getItem(FALLBACK_KEY) === "1";
+  if (typeof window === "undefined") return true;
+  const v = localStorage.getItem(FALLBACK_KEY);
+  if (v === "0") return false;
+  return true;
 }
 
 export function saveAllowProviderFallback(on: boolean) {

@@ -59,7 +59,7 @@ export default function HomeWorkspace() {
     typeof window === "undefined" ? "auto" : loadAiProviderChoice(),
   );
   const [allowFallback, setAllowFallback] = useState(() =>
-    typeof window === "undefined" ? false : loadAllowProviderFallback(),
+    typeof window === "undefined" ? true : loadAllowProviderFallback(),
   );
   const [serverProviders, setServerProviders] = useState<AiProviderCatalog[]>([]);
   const [fallbackOrder, setFallbackOrder] = useState<AiProviderId[]>([]);

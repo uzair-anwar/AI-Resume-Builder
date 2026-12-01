@@ -1,7 +1,7 @@
 import "server-only";
 import { isProviderCoolingDown, markProviderCooldown } from "@/lib/ai/cooldown";
-import { isRetryableError, shouldStopAttempts } from "@/lib/ai/orchestrator-logic";
-import { readProviderEnv, resolveProviderChain } from "@/lib/ai/provider-config";
+import { isRetryableError, pickNextProvider, shouldStopAttempts } from "@/lib/ai/orchestrator-logic";
+import { readProviderEnv, resolveAllowProviderFallback, resolveProviderChain } from "@/lib/ai/provider-config";
 import { sanitizeOpenRouterModel, sanitizeProviderModel } from "@/lib/ai/provider-models";
 import type { AiProviderChoice, AiProviderId, ChatMessage } from "@/lib/ai/provider-types";
 import { AiProviderError } from "@/lib/ai/provider-types";
@@ -41,6 +41,14 @@ export type StructuredCallResult<T> =
       aiUsage?: AiUsage;
     };
 
+function pickProviderForCall(
+  chain: AiProviderId[],
+  skip: Set<AiProviderId>,
+): AiProviderId | undefined {
+  const candidates = chain.filter((id) => !skip.has(id));
+  return pickNextProvider(candidates, (id) => isProviderCoolingDown(id));
+}
+
 export async function runStructuredAiCall<T>(opts: {
   ai: TailorAiOptions;
   messages: ChatMessage[];
@@ -54,7 +62,7 @@ export async function runStructuredAiCall<T>(opts: {
   const cfg = readProviderEnv();
   const chain = resolveProviderChain(
     opts.ai.provider ?? "auto",
-    Boolean(opts.ai.allowProviderFallback),
+    resolveAllowProviderFallback(opts.ai.allowProviderFallback),
     cfg,
   );
 
@@ -73,77 +81,98 @@ export async function runStructuredAiCall<T>(opts: {
   let lastMessage: string | undefined;
   let lastRaw: unknown;
   let lastAiUsage: AiUsage | undefined;
+  /** Providers that returned unusable JSON for this tailor call — try the next one in the chain. */
+  const validationExhausted = new Set<AiProviderId>();
 
-  const messages = opts.fixHint
+  const baseMessages = opts.fixHint
     ? [
         ...opts.messages,
         { role: "user" as const, content: `Fix validation errors:\n${opts.fixHint}` },
       ]
     : opts.messages;
 
-  for (let i = 0; i < chain.length; i++) {
-    const id = chain[i];
-    if (isProviderCoolingDown(id)) continue;
-    const provider = registry.get(id);
-    if (!provider) continue;
-    const model = resolveModel(id, opts.ai.providerModels);
+  const maxAttempts = resolveAllowProviderFallback(opts.ai.allowProviderFallback)
+    ? Math.max(cfg.maxAttempts, chain.length * 3)
+    : cfg.maxAttempts;
 
-    while (!shouldStopAttempts(attempts, cfg.maxAttempts, startedAt, cfg.maxElapsedMs)) {
-      attempts += 1;
-      try {
-        const { raw } = await provider.completeStructured({
-          messages,
+  while (!shouldStopAttempts(attempts, maxAttempts, startedAt, cfg.maxElapsedMs)) {
+    const id = pickProviderForCall(chain, validationExhausted);
+    if (!id) break;
+
+    const provider = registry.get(id);
+    if (!provider) {
+      validationExhausted.add(id);
+      continue;
+    }
+    const model = resolveModel(id, opts.ai.providerModels);
+    const usedProviderFallback = id !== chain[0];
+
+    attempts += 1;
+    try {
+      const { raw } = await provider.completeStructured({
+        messages: baseMessages,
+        jsonSchema: opts.jsonSchema,
+        maxTokens: opts.maxTokens,
+        model,
+      });
+      lastRaw = raw;
+      lastAiUsage = {
+        provider: provider.meta.id,
+        providerLabel: provider.meta.label,
+        model,
+        usedProviderFallback,
+      };
+
+      let result = opts.validate(raw);
+      for (let fix = 0; !result.ok && fix < 2; fix++) {
+        lastIssues = result.issues;
+        const hint = result.issues.map((x) => `${x.code}: ${x.message}`).join("\n");
+        if (shouldStopAttempts(attempts, maxAttempts, startedAt, cfg.maxElapsedMs)) break;
+        attempts += 1;
+        const { raw: raw2 } = await provider.completeStructured({
+          messages: [
+            ...opts.messages,
+            { role: "user", content: `Fix validation errors:\n${hint}` },
+          ],
           jsonSchema: opts.jsonSchema,
           maxTokens: opts.maxTokens,
           model,
         });
-        lastRaw = raw;
-        lastAiUsage = {
-          provider: provider.meta.id,
-          providerLabel: provider.meta.label,
-          model,
-          usedProviderFallback: i > 0,
-        };
-        let result = opts.validate(raw);
-        for (let fix = 0; !result.ok && fix < 2; fix++) {
-          lastIssues = result.issues;
-          const hint = result.issues.map((x) => `${x.code}: ${x.message}`).join("\n");
-          if (shouldStopAttempts(attempts, cfg.maxAttempts, startedAt, cfg.maxElapsedMs)) break;
-          attempts += 1;
-          const { raw: raw2 } = await provider.completeStructured({
-            messages: [
-              ...opts.messages,
-              { role: "user", content: `Fix validation errors:\n${hint}` },
-            ],
-            jsonSchema: opts.jsonSchema,
-            maxTokens: opts.maxTokens,
-            model,
-          });
-          lastRaw = raw2;
-          result = opts.validate(raw2);
-        }
-        if (result.ok) {
-          return {
-            ok: true,
-            data: result.data,
-            aiUsage: {
-              provider: provider.meta.id,
-              providerLabel: provider.meta.label,
-              model,
-              usedProviderFallback: i > 0,
-            },
-          };
-        }
-        lastIssues = result.issues;
-        break;
-      } catch (e) {
-        if (e instanceof AiProviderError) {
-          lastMessage = e.message;
-          if (e.code === "RATE_LIMIT") markProviderCooldown(id, e.retryAfterSec ?? 30);
-          if (!isRetryableError(e)) break;
-        }
-        break;
+        lastRaw = raw2;
+        result = opts.validate(raw2);
       }
+
+      if (result.ok) {
+        return {
+          ok: true,
+          data: result.data,
+          aiUsage: {
+            provider: provider.meta.id,
+            providerLabel: provider.meta.label,
+            model,
+            usedProviderFallback,
+          },
+        };
+      }
+
+      lastIssues = result.issues;
+      validationExhausted.add(id);
+      continue;
+    } catch (e) {
+      const err =
+        e instanceof AiProviderError
+          ? e
+          : new AiProviderError("AI call failed", "API", undefined, id);
+      lastMessage = err.message;
+      if (err.code === "RATE_LIMIT") {
+        markProviderCooldown(id, err.retryAfterSec ?? 30);
+      }
+      // Transient errors may succeed on another provider; rate limits skip via cooldown.
+      if (err.code === "RATE_LIMIT" || isRetryableError(err)) {
+        continue;
+      }
+      validationExhausted.add(id);
+      continue;
     }
   }
 
