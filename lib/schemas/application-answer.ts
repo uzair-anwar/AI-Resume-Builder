@@ -9,7 +9,8 @@ export const ApplicationAnswerSchema = z.object({
 export type ApplicationAnswer = z.infer<typeof ApplicationAnswerSchema>;
 
 export const ApplicationAnswerRequestSchema = z.object({
-  question: z.string().min(5).max(2000),
+  /** Recruiter question plus any instructions (format, length, tone) in one block. */
+  question: z.string().min(5).max(6000),
   jobDescription: z.string().min(50).max(20000),
   jobTitle: z.string().max(150).optional(),
   tailoredResume: ResumeViewSchema.optional(),

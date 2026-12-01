@@ -127,9 +127,8 @@ export function ApplicationAnswerPanel({
           <p className="section-label">Application Q&amp;A</p>
           <h2 className="mt-1 text-base font-semibold">Recruiter question coach</h2>
           <p className="mt-1 text-xs text-zinc-500">
-            Ask one application question at a time — we tailor an answer from your resume and this
-            job description (STAR for behavioral prompts, Company–Role–Contribution for &quot;why
-            us&quot; — forward-looking how you&apos;d help, not a resume recap).
+            Put the recruiter question first; add optional instructions below (tone, word limit, format).
+            We send both to the coach with your tailored resume and this job description.
           </p>
         </div>
         <span
@@ -144,18 +143,21 @@ export function ApplicationAnswerPanel({
         <div className="mt-4 space-y-4 border-t border-zinc-200 pt-4 dark:border-zinc-700">
           <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3">
             <label className="block text-sm font-medium text-zinc-800 dark:text-zinc-200">
-              Your question
-              <input
-                type="text"
-                className="input-field mt-1 text-sm"
+              Question &amp; notes
+              <textarea
+                className="input-field mt-1 min-h-[120px] resize-y text-sm leading-relaxed"
                 value={questionInput}
                 onChange={(e) => setQuestionInput(e.target.value)}
-                placeholder='e.g. "Why do you want to join our company?" or "Tell me about yourself"'
-                maxLength={2000}
+                placeholder={
+                  "Why do you want to join our company and what would you focus on in the first 90 days?\n\n" +
+                  "Keep under 150 words. Professional tone, no buzzwords."
+                }
+                maxLength={6000}
+                rows={6}
               />
             </label>
             <p className="text-xs text-zinc-500">
-              One question per request — asking again replaces the previous answer.
+              Question on the first lines; add a blank line, then any instructions you want. One box per request.
               {!resume ? " Tailor your resume first for the strongest evidence." : null}
             </p>
             <button type="submit" disabled={!canAsk} className="btn-primary !px-3.5 !py-1.5 !text-xs">
@@ -171,8 +173,10 @@ export function ApplicationAnswerPanel({
 
           {activeQuestion ? (
             <div className="rounded-xl border border-zinc-200 bg-zinc-50/80 p-4 dark:border-zinc-700 dark:bg-zinc-900/40">
-              <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">Question</p>
-              <p className="mt-1 text-sm text-zinc-800 dark:text-zinc-200">{activeQuestion}</p>
+              <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">Your prompt</p>
+              <p className="mt-1 whitespace-pre-wrap text-sm text-zinc-800 dark:text-zinc-200">
+                {activeQuestion}
+              </p>
 
               <div className="mt-4 flex items-center justify-between gap-2">
                 <p className="text-xs font-medium uppercase tracking-wide text-zinc-500">
