@@ -2,6 +2,7 @@ import "server-only";
 import type { MasterResume } from "@/lib/schemas/resume";
 import type { TailorResponse } from "@/lib/schemas/tailoring";
 import type { TailorStepPrevious } from "@/lib/schemas/tailoring-steps";
+import { projectNameFromKeptOriginalWarning } from "@/lib/server/tailor/tailor-ai-failure";
 
 type ReviewItem = NonNullable<TailorResponse["reviewItems"]>[number];
 
@@ -21,15 +22,15 @@ export function buildTailorReviewItems(
 
   const push = (item: ReviewItem) => {
     if (seen.has(item.factId)) return;
-    if (item.tailored.trim() && norm(item.original) === norm(item.tailored)) return;
+    if (!item.tailored.trim()) return;
+    if (norm(item.original) === norm(item.tailored)) return;
     seen.add(item.factId);
     items.push(item);
   };
 
   for (const w of warnings) {
-    const m = w.match(/Kept original description for (.+)\./);
-    if (!m) continue;
-    const name = m[1]!;
+    const name = projectNameFromKeptOriginalWarning(w);
+    if (!name) continue;
     const src = resume.projects.find((p) => p.name === name);
     if (!src) continue;
     const original = src.facts.map((f) => f.text).join("\n");

@@ -27,7 +27,7 @@ function changeTiedToReviewWarning(c: Change, warnings: string[], resume: Resume
   if (c.factId.startsWith("project:")) {
     const id = c.factId.slice("project:".length);
     const name = resume.projects.find((p) => p.id === id)?.name;
-    if (name && warnings.some((w) => w.includes(`Kept original description for ${name}`))) {
+    if (name && warnings.some((w) => w.startsWith(`Kept original description for ${name}`))) {
       return true;
     }
   }

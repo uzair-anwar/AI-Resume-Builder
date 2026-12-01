@@ -82,6 +82,18 @@ export function resolveAllowProviderFallback(allow?: boolean): boolean {
   return allow !== false;
 }
 
+/** Per-provider HTTP timeout — must be below total elapsed budget when using fallbacks. */
+export const AI_HTTP_TIMEOUT_MS = 32_000;
+
+export function aiCallMaxElapsedMs(
+  cfg: ProviderEnvConfig,
+  chainLength: number,
+  allowFallback: boolean,
+): number {
+  if (!allowFallback || chainLength <= 1) return cfg.maxElapsedMs;
+  return Math.max(cfg.maxElapsedMs, chainLength * (AI_HTTP_TIMEOUT_MS + 5_000));
+}
+
 export function resolveProviderChain(
   choice: "auto" | AiProviderId,
   allowFallback: boolean,

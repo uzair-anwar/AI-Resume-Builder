@@ -50,6 +50,10 @@ import {
   buildSkillCandidateSet,
   deterministicSkillOrder,
 } from "@/lib/server/tailor/tailor-steps/build-skills";
+import {
+  isTransientTailorAiFailure,
+  keptOriginalProjectWarning,
+} from "@/lib/server/tailor/tailor-ai-failure";
 import { runStructuredAiCall, type TailorAiOptions } from "@/lib/server/tailor/tailor-steps/run-ai-structured";
 
 export async function runTailorStep(
@@ -169,19 +173,25 @@ export async function runTailorStep(
     const projects: NonNullable<TailorStepPartial["projects"]> = [];
     let lastUsage = undefined;
     for (const proj of resume.projects) {
-      const result = await runStructuredAiCall({
-        ai,
-        messages: [
-          { role: "system", content: projectSystemPrompt() },
-          {
-            role: "user",
-            content: projectUserPrompt(jobText, resume, proj.id, analysis, family),
-          },
-        ],
-        jsonSchema: PROJECT_JSON_SCHEMA,
-        maxTokens: 700,
-        validate: (raw) => validateProjectStep(raw, resume, analysis, proj.id),
-      });
+      const projectMessages = [
+        { role: "system" as const, content: projectSystemPrompt() },
+        {
+          role: "user" as const,
+          content: projectUserPrompt(jobText, resume, proj.id, analysis, family),
+        },
+      ];
+      const callProject = () =>
+        runStructuredAiCall({
+          ai,
+          messages: projectMessages,
+          jsonSchema: PROJECT_JSON_SCHEMA,
+          maxTokens: 700,
+          validate: (raw) => validateProjectStep(raw, resume, analysis, proj.id),
+        });
+      let result = await callProject();
+      if (!result.ok && !result.lastRaw && isTransientTailorAiFailure(result.message)) {
+        result = await callProject();
+      }
       if (result.ok) {
         projects.push({
           projectId: proj.id,
@@ -214,7 +224,7 @@ export async function runTailorStep(
               [proj.id]: suggestion,
             };
           }
-          warnings.push(`Kept original description for ${proj.name}.`);
+          warnings.push(keptOriginalProjectWarning(proj.name, result.message));
           projects.push(fallbackProject(resume, proj.id));
         }
       }

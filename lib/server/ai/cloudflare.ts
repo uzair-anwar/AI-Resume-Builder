@@ -1,5 +1,5 @@
 import "server-only";
-import { readProviderEnv } from "@/lib/ai/provider-config";
+import { AI_HTTP_TIMEOUT_MS, readProviderEnv } from "@/lib/ai/provider-config";
 import { parseJsonFromModelText } from "@/lib/ai/parse-json";
 import { AiProviderError, type TailoringAiProvider } from "@/lib/ai/provider-types";
 import { fetchWithTimeout } from "./http";
@@ -30,7 +30,7 @@ export function createCloudflareProvider(): TailoringAiProvider | null {
             temperature: 0.2,
           }),
         },
-        { providerId: "cloudflare", timeoutMs: 45_000 },
+        { providerId: "cloudflare", timeoutMs: AI_HTTP_TIMEOUT_MS },
       );
       const json = await res.json();
       const text =

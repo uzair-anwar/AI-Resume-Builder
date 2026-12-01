@@ -1,5 +1,5 @@
 import "server-only";
-import { readProviderEnv } from "@/lib/ai/provider-config";
+import { AI_HTTP_TIMEOUT_MS, readProviderEnv } from "@/lib/ai/provider-config";
 import { parseJsonFromModelText } from "@/lib/ai/parse-json";
 import { AiProviderError, type TailoringAiProvider } from "@/lib/ai/provider-types";
 import { fetchWithTimeout } from "./http";
@@ -39,7 +39,7 @@ export function createGeminiProvider(): TailoringAiProvider | null {
             },
           }),
         },
-        { providerId: "gemini", timeoutMs: 45_000 },
+        { providerId: "gemini", timeoutMs: AI_HTTP_TIMEOUT_MS },
       );
       const json = await res.json();
       const parts = json.candidates?.[0]?.content?.parts;

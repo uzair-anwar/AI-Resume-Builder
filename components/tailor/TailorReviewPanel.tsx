@@ -102,7 +102,8 @@ export function TailorReviewPanel({
                       <p className="mt-1 text-xs leading-relaxed text-zinc-800 dark:text-zinc-200">{c.tailored}</p>
                     ) : (
                       <p className="mt-1 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
-                        No safe AI rewrite was produced for this project. Edit it yourself in Resume Studio, or re-run tailor.
+                        AI did not return wording for this project (timeout or provider error). Use the warning above, re-tailor
+                        with fallback enabled, or edit in Studio.
                       </p>
                     )}
                   </div>

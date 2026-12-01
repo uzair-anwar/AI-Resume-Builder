@@ -1,7 +1,12 @@
 import "server-only";
 import { isProviderCoolingDown, markProviderCooldown } from "@/lib/ai/cooldown";
 import { isRetryableError, pickNextProvider, shouldStopAttempts } from "@/lib/ai/orchestrator-logic";
-import { readProviderEnv, resolveAllowProviderFallback, resolveProviderChain } from "@/lib/ai/provider-config";
+import {
+  aiCallMaxElapsedMs,
+  readProviderEnv,
+  resolveAllowProviderFallback,
+  resolveProviderChain,
+} from "@/lib/ai/provider-config";
 import { sanitizeOpenRouterModel, sanitizeProviderModel } from "@/lib/ai/provider-models";
 import type { AiProviderChoice, AiProviderId, ChatMessage } from "@/lib/ai/provider-types";
 import { AiProviderError } from "@/lib/ai/provider-types";
@@ -91,11 +96,11 @@ export async function runStructuredAiCall<T>(opts: {
       ]
     : opts.messages;
 
-  const maxAttempts = resolveAllowProviderFallback(opts.ai.allowProviderFallback)
-    ? Math.max(cfg.maxAttempts, chain.length * 3)
-    : cfg.maxAttempts;
+  const allowFallback = resolveAllowProviderFallback(opts.ai.allowProviderFallback);
+  const maxAttempts = allowFallback ? Math.max(cfg.maxAttempts, chain.length * 3) : cfg.maxAttempts;
+  const maxElapsedMs = aiCallMaxElapsedMs(cfg, chain.length, allowFallback);
 
-  while (!shouldStopAttempts(attempts, maxAttempts, startedAt, cfg.maxElapsedMs)) {
+  while (!shouldStopAttempts(attempts, maxAttempts, startedAt, maxElapsedMs)) {
     const id = pickProviderForCall(chain, validationExhausted);
     if (!id) break;
 
@@ -127,7 +132,7 @@ export async function runStructuredAiCall<T>(opts: {
       for (let fix = 0; !result.ok && fix < 2; fix++) {
         lastIssues = result.issues;
         const hint = result.issues.map((x) => `${x.code}: ${x.message}`).join("\n");
-        if (shouldStopAttempts(attempts, maxAttempts, startedAt, cfg.maxElapsedMs)) break;
+        if (shouldStopAttempts(attempts, maxAttempts, startedAt, maxElapsedMs)) break;
         attempts += 1;
         const { raw: raw2 } = await provider.completeStructured({
           messages: [

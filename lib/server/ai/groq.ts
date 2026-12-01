@@ -2,7 +2,7 @@ import "server-only";
 import { parseJsonFromModelText } from "@/lib/ai/parse-json";
 import type { TailoringAiProvider } from "@/lib/ai/provider-types";
 import { AiProviderError } from "@/lib/ai/provider-types";
-import { readProviderEnv } from "@/lib/ai/provider-config";
+import { AI_HTTP_TIMEOUT_MS, readProviderEnv } from "@/lib/ai/provider-config";
 import { fetchWithTimeout } from "./http";
 
 export function createGroqProvider(): TailoringAiProvider | null {
@@ -32,7 +32,7 @@ export function createGroqProvider(): TailoringAiProvider | null {
             },
           }),
         },
-        { providerId: "groq", timeoutMs: 45_000 },
+        { providerId: "groq", timeoutMs: AI_HTTP_TIMEOUT_MS },
       );
       const json = await res.json();
       const content = json.choices?.[0]?.message?.content;
