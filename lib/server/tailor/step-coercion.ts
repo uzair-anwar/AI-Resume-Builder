@@ -1,4 +1,5 @@
 import { columnWidth, bodySize } from "@/lib/resume/layout/active";
+import { activeProfile } from "@/lib/resume/layout/profile";
 import { z } from "zod";
 import type { MasterResume } from "@/lib/schemas/resume";
 import type { JobAnalysis } from "@/lib/schemas/tailoring";
@@ -152,7 +153,8 @@ export function coerceProjectStep(
 
   const original = src.facts.map((f) => f.text).join(" ");
   const srcNums = extractNumbers(original);
-  const max = (analysis.lineBudgets.projects[projectId] ?? 5) + 1;
+  const baseMax = analysis.lineBudgets.projects[projectId] ?? 5;
+  const max = baseMax + (activeProfile().projectStyle === "bullets" ? 3 : 1);
   const defaultIds = src.facts.map((f) => f.id);
 
   if (!parsed.success) return null;
@@ -161,12 +163,85 @@ export function coerceProjectStep(
   if (!ids.length) ids = defaultIds;
 
   let description = nt(parsed.data.description);
+  const beforeStrip = description;
   description = stripForbiddenTerms(description, analysis);
+  if (!description.trim() && beforeStrip.trim()) description = beforeStrip;
   description = stripDisallowedNumbers(description, srcNums);
   description = fitToMaxWrappedLines(description, max, columnWidth(), bodySize());
   if (!description.trim()) return null;
 
   return { description, sourceFactIds: ids };
+}
+
+/** Last-resort project rewrite: keep JD-tuned copy with light sanitization only. */
+export function salvageProjectStep(
+  raw: unknown,
+  resume: MasterResume,
+  analysis: JobAnalysis,
+  projectId: string,
+): { description: string; sourceFactIds: string[] } | null {
+  const parsed = ProjectSchema.safeParse(raw);
+  const src = resume.projects.find((p) => p.id === projectId);
+  if (!parsed.success || !src) return null;
+
+  const srcNums = extractNumbers(src.facts.map((f) => f.text).join(" "));
+  const baseMax = analysis.lineBudgets.projects[projectId] ?? 5;
+  const max = baseMax + (activeProfile().projectStyle === "bullets" ? 4 : 2);
+
+  let ids = parsed.data.sourceFactIds.filter((id) => src.facts.some((f) => f.id === id));
+  if (!ids.length) ids = src.facts.map((f) => f.id);
+
+  let description = nt(parsed.data.description);
+  description = stripDisallowedNumbers(description, srcNums);
+  description = fitToMaxWrappedLines(description, max, columnWidth(), bodySize());
+  const original = src.facts.map((f) => f.text).join(" ").trim();
+  if (!description.trim() || description.trim() === original) return null;
+
+  return { description, sourceFactIds: ids };
+}
+
+function rawProjectDescription(raw: unknown): string | null {
+  if (raw && typeof raw === "object" && "description" in raw) {
+    const d = (raw as { description?: unknown }).description;
+    if (typeof d === "string" && d.trim()) return nt(d).trim();
+  }
+  const parsed = ProjectSchema.safeParse(raw);
+  if (parsed.success) {
+    const t = nt(parsed.data.description).trim();
+    if (t) return t;
+  }
+  if (typeof raw === "string") {
+    try {
+      return rawProjectDescription(JSON.parse(raw));
+    } catch {
+      /* not JSON */
+    }
+  }
+  return null;
+}
+
+/**
+ * AI project copy offered in review when it could not be applied automatically.
+ * Invented numbers and JD-only terms are stripped, but it is not trimmed to the line budget —
+ * the user decides whether to apply it.
+ */
+export function peekProjectDescription(
+  raw: unknown,
+  resume?: MasterResume,
+  analysis?: JobAnalysis,
+  projectId?: string,
+): string | null {
+  let text = rawProjectDescription(raw);
+  if (!text) return null;
+  const src = resume?.projects.find((p) => p.id === projectId);
+  if (analysis) {
+    const stripped = stripForbiddenTerms(text, analysis);
+    if (stripped) text = stripped;
+  }
+  if (src) {
+    text = stripDisallowedNumbers(text, extractNumbers(src.facts.map((f) => f.text).join(" ")));
+  }
+  return text.trim() || null;
 }
 
 export function coerceHeadlineStep(

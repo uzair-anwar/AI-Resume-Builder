@@ -107,6 +107,15 @@ export const TailorResponseSchema = z.object({
     }),
   ),
   warnings: z.array(z.string()),
+  reviewItems: z
+    .array(
+      z.object({
+        factId: z.string(),
+        original: z.string(),
+        tailored: z.string(),
+      }),
+    )
+    .optional(),
   usedFallback: z.boolean().optional(),
   aiUsage: AiUsageSchema.optional(),
 });

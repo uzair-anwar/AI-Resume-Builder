@@ -32,6 +32,8 @@ import {
   coerceExperienceStep,
   coerceHeadlineStep,
   coerceProjectStep,
+  peekProjectDescription,
+  salvageProjectStep,
   coerceSkillsStep,
   coerceSummaryStep,
 } from "@/lib/server/tailor/step-coercion";
@@ -82,7 +84,6 @@ export async function runTailorStep(
     const coerced = coerceSummaryStep(result.lastRaw, resume, analysis);
     if (coerced) {
       partial.summary = coerced.summary;
-      warnings.push("Summary adjusted to fit guardrails (still tailored).");
       return {
         step,
         partial,
@@ -120,7 +121,6 @@ export async function runTailorStep(
         const coerced = coerceExperienceStep(result.lastRaw, resume, analysis, exp.id);
         if (coerced) {
           experience.push({ experienceId: exp.id, bullets: coerced.bullets });
-          warnings.push(`Experience at ${exp.company} adjusted to fit guardrails.`);
           lastUsage = result.aiUsage;
         } else {
           warnings.push(`Kept original bullets for ${exp.company}.`);
@@ -157,7 +157,6 @@ export async function runTailorStep(
     if (coerced) {
       partial.selectedSkillIds = coerced.selectedSkillIds;
       partial.skillCategoryOrder = coerced.skillCategoryOrder;
-      warnings.push("Skills reordered with guardrail fixes.");
       return { step, partial, warnings, aiUsage: result.aiUsage, usedFallback: true };
     }
     warnings.push("Used job-focused skill order (AI reorder unavailable).");
@@ -170,19 +169,23 @@ export async function runTailorStep(
     const projects: NonNullable<TailorStepPartial["projects"]> = [];
     let lastUsage = undefined;
     for (const proj of resume.projects) {
-      const result = await runStructuredAiCall({
-        ai,
-        messages: [
-          { role: "system", content: projectSystemPrompt() },
-          {
-            role: "user",
-            content: projectUserPrompt(jobText, resume, proj.id, analysis, family),
-          },
-        ],
-        jsonSchema: PROJECT_JSON_SCHEMA,
-        maxTokens: 500,
-        validate: (raw) => validateProjectStep(raw, resume, analysis, proj.id),
-      });
+      const callProject = () =>
+        runStructuredAiCall({
+          ai,
+          messages: [
+            { role: "system", content: projectSystemPrompt() },
+            {
+              role: "user",
+              content: projectUserPrompt(jobText, resume, proj.id, analysis, family),
+            },
+          ],
+          jsonSchema: PROJECT_JSON_SCHEMA,
+          maxTokens: 700,
+          validate: (raw) => validateProjectStep(raw, resume, analysis, proj.id),
+        });
+      let result = await callProject();
+      // Providers can fail transiently (rate limit, 5xx) before returning any text — try once more.
+      if (!result.ok && result.lastRaw === undefined) result = await callProject();
       if (result.ok) {
         projects.push({
           projectId: proj.id,
@@ -191,16 +194,30 @@ export async function runTailorStep(
         });
         lastUsage = result.aiUsage;
       } else {
+        console.warn("[tailor] project_ai_rejected", {
+          project: proj.name,
+          issues: result.issues,
+          message: result.message,
+          lastRaw: result.lastRaw,
+        });
         const coerced = coerceProjectStep(result.lastRaw, resume, analysis, proj.id);
-        if (coerced) {
+        const salvaged =
+          coerced ?? salvageProjectStep(result.lastRaw, resume, analysis, proj.id);
+        if (salvaged) {
           projects.push({
             projectId: proj.id,
-            description: coerced.description,
-            sourceFactIds: coerced.sourceFactIds,
+            description: salvaged.description,
+            sourceFactIds: salvaged.sourceFactIds,
           });
-          warnings.push(`Project ${proj.name} adjusted to fit guardrails.`);
           lastUsage = result.aiUsage;
         } else {
+          const suggestion = peekProjectDescription(result.lastRaw, resume, analysis, proj.id);
+          if (suggestion) {
+            partial.projectAiSuggestions = {
+              ...partial.projectAiSuggestions,
+              [proj.id]: suggestion,
+            };
+          }
           warnings.push(`Kept original description for ${proj.name}.`);
           projects.push(fallbackProject(resume, proj.id));
         }
@@ -238,7 +255,6 @@ export async function runTailorStep(
     const coerced = coerceHeadlineStep(result.lastRaw, resume, analysis);
     if (coerced) {
       partial.headline = coerced.headline;
-      warnings.push("Headline adjusted to fit guardrails.");
       return { step, partial, warnings, aiUsage: result.aiUsage, usedFallback: true };
     }
     partial.headline = finalizeResumeHeadline(fallback, analysis, resume, family, jobText);
@@ -258,6 +274,7 @@ export function mergePrevious(
     ...partial,
     experience: partial.experience ?? prev.experience,
     projects: partial.projects ?? prev.projects,
+    projectAiSuggestions: { ...prev.projectAiSuggestions, ...partial.projectAiSuggestions },
   };
 }
 

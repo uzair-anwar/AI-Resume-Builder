@@ -1,5 +1,7 @@
 import type { ResumeView } from "@/lib/schemas/resume";
 import type { JobAnalysis, TailorResponse } from "@/lib/schemas/tailoring";
+
+export type TailorChange = TailorResponse["changes"][number];
 import type { CoverLetterVariants } from "@/lib/schemas/cover-letter";
 import type { OutreachEmail } from "@/lib/schemas/outreach-email";
 import type { LineBudgets } from "@/lib/resume/layout/budgets";
@@ -16,11 +18,15 @@ export type StoredTailorSession = {
   analysis: JobAnalysis;
   budgets?: LineBudgets;
   warnings: string[];
+  tailorChanges?: TailorChange[];
+  tailorReviewItems?: TailorChange[];
   aiUsage?: TailorResponse["aiUsage"];
   coverLetter?: CoverLetterVariants | null;
   outreachEmail?: OutreachEmail | null;
   outreachRecipientEmail?: string;
   outreachRecipientName?: string;
+  /** In-studio layout override (defaults to the master’s template when unset). */
+  studioTemplateId?: string;
 };
 
 export function loadStoredTailorSession(): StoredTailorSession | null {

@@ -1,4 +1,5 @@
 import { columnWidth, bodySize } from "@/lib/resume/layout/active";
+import { activeProfile } from "@/lib/resume/layout/profile";
 import "server-only";
 import "@/lib/server/layout-fonts";
 import type { MasterResume } from "@/lib/schemas/resume";
@@ -196,7 +197,8 @@ export function repairTailoring(
     const src = resume.projects.find((x) => x.id === projectId)!;
     const original = src.facts.map((f) => f.text).join(" ");
     const srcIds = src.facts.map((f) => f.id);
-    const max = (budgets.projects[projectId] ?? 5) + 1;
+    const baseMax = budgets.projects[projectId] ?? 5;
+    const max = baseMax + (activeProfile().projectStyle === "bullets" ? 3 : 1);
     const srcNums = extractNumbers(original);
     const sanitized =
       description !== null

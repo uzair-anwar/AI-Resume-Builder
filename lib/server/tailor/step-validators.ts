@@ -1,4 +1,5 @@
 import { columnWidth, bodySize } from "@/lib/resume/layout/active";
+import { activeProfile } from "@/lib/resume/layout/profile";
 import { z } from "zod";
 import type { MasterResume } from "@/lib/schemas/resume";
 import type { JobAnalysis } from "@/lib/schemas/tailoring";
@@ -238,7 +239,9 @@ export function validateProjectStep(
   const ids = parsed.data.sourceFactIds.filter((id) => factIds.has(id));
   const description = nt(parsed.data.description);
   const original = src.facts.map((f) => f.text).join(" ");
-  const max = (analysis.lineBudgets.projects[projectId] ?? 5) + 1;
+  const baseMax = analysis.lineBudgets.projects[projectId] ?? 5;
+  const max =
+    baseMax + (activeProfile().projectStyle === "bullets" ? 3 : 1);
   const srcNums = extractNumbers(original);
   if (
     hasForeignTerm(description, analysis) ||

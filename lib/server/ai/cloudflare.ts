@@ -12,7 +12,7 @@ export function createCloudflareProvider(): TailoringAiProvider | null {
     meta: { id: "cloudflare", label: "Cloudflare" },
     async completeStructured(options) {
       const model = options.model;
-      const url = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${encodeURIComponent(model)}`;
+      const url = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/${model}`;
       const res = await fetchWithTimeout(
         url,
         {
@@ -34,6 +34,7 @@ export function createCloudflareProvider(): TailoringAiProvider | null {
       );
       const json = await res.json();
       const text =
+        json.result?.choices?.[0]?.message?.content ??
         json.result?.response ??
         json.result?.output ??
         (typeof json.result === "string" ? json.result : "");

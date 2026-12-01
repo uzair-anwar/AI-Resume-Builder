@@ -19,26 +19,27 @@ export const PROVIDER_MODEL_CATALOG: Record<AiProviderId, ProviderModelCatalog> 
     ],
   },
   openrouter: {
-    defaultModelId: "meta-llama/llama-3.2-3b-instruct:free",
+    defaultModelId: "google/gemma-4-31b-it:free",
     models: [
-      { id: "meta-llama/llama-3.2-3b-instruct:free", label: "Llama 3.2 3B (free)" },
-      { id: "qwen/qwen-2.5-7b-instruct:free", label: "Qwen 2.5 7B (free)" },
-      { id: "google/gemma-2-9b-it:free", label: "Gemma 2 9B (free)" },
+      { id: "google/gemma-4-31b-it:free", label: "Gemma 4 31B (free, default)" },
+      { id: "google/gemma-4-26b-a4b-it:free", label: "Gemma 4 26B (free)" },
+      { id: "nvidia/nemotron-3.5-lightning:free", label: "Nemotron 3.5 Lightning (free)" },
     ],
   },
   gemini: {
-    defaultModelId: "gemini-2.5-flash",
+    defaultModelId: "gemini-3.8-flash",
     models: [
-      { id: "gemini-2.5-flash", label: "Gemini 2.5 Flash (default)" },
-      { id: "gemini-2.5-flash-lite", label: "Gemini 2.5 Flash-Lite" },
-      { id: "gemini-2.0-flash", label: "Gemini 2.0 Flash" },
+      { id: "gemini-3.8-flash", label: "Gemini 3.8 Flash (default)" },
+      { id: "gemini-3.5-flash", label: "Gemini 3.5 Flash" },
+      { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite" },
     ],
   },
   cloudflare: {
-    defaultModelId: "@cf/meta/llama-3.1-8b-instruct-fp8",
+    defaultModelId: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
     models: [
-      { id: "@cf/meta/llama-3.1-8b-instruct-fp8", label: "Llama 3.1 8B FP8 (default)" },
-      { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", label: "Llama 3.3 70B FP8 fast" },
+      { id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", label: "Llama 3.3 70B FP8 fast (default)" },
+      { id: "@cf/openai/gpt-oss-20b", label: "GPT-OSS 20B" },
+      { id: "@cf/google/gemma-4-26b-a4b-it", label: "Gemma 4 26B" },
     ],
   },
 };

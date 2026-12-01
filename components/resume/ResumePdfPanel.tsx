@@ -1,12 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
 import { pdf } from "@react-pdf/renderer";
 import type { ResumeView } from "@/lib/schemas/resume";
 import type { JobAnalysis } from "@/lib/schemas/tailoring";
 import { SectionCard } from "@/components/ui/SectionCard";
 import { ResumeDocument } from "./ResumeDocument";
-import { ResumeEditor } from "./ResumeEditor";
 import type { LineBudgets } from "@/lib/resume/layout/budgets";
 import { sanitizePdfDownloadName } from "@/lib/shared/format";
 import { defaultResumePdfBasename } from "@/lib/shared/job-title";
@@ -19,7 +19,6 @@ type Props = {
   analysis?: JobAnalysis | null;
   budgets?: LineBudgets;
   downloadBasename?: string;
-  /** Template (master resume) used to draw this resume. */
   templateId?: string;
   onResumeChange?: (resume: ResumeView) => void;
 };
@@ -33,16 +32,14 @@ export function ResumePdfPanel({
   resume,
   jobTitle,
   analysis,
-  budgets,
-  onResumeChange,
   downloadBasename,
   templateId,
 }: Props) {
+  const router = useRouter();
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
   const [overflowPt, setOverflowPt] = useState(0);
   const [generating, setGenerating] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
-  const [editMode, setEditMode] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -65,7 +62,7 @@ export function ResumePdfPanel({
       } finally {
         if (!cancelled) setGenerating(false);
       }
-    }, 400);
+    }, 600);
     return () => {
       cancelled = true;
       clearTimeout(timer);
@@ -112,7 +109,7 @@ export function ResumePdfPanel({
   return (
     <SectionCard
       title="Preview & PDF"
-      subtitle="One-page layout with live PDF export."
+      subtitle="Open Resume Studio for side-by-side editing, or download from here."
       headerAction={
         <>
           {pageBadge}
@@ -121,17 +118,16 @@ export function ResumePdfPanel({
           ) : null}
           <button
             type="button"
-            onClick={() => setEditMode((v) => !v)}
-            className="btn-ghost text-sm"
-            aria-pressed={editMode}
+            onClick={() => router.push("/resume/studio")}
+            className="btn-primary text-sm"
           >
-            {editMode ? "Done editing" : "Edit text"}
+            Edit resume
           </button>
           <button
             type="button"
-            onClick={() => download()}
+            onClick={() => void download()}
             disabled={generating && !previewUrl}
-            className="btn-primary"
+            className="btn-ghost text-sm"
           >
             Download PDF
           </button>
@@ -151,7 +147,10 @@ export function ResumePdfPanel({
           />
         ) : null}
         {previewError ? (
-          <p className="absolute inset-0 flex items-center justify-center p-6 text-sm text-rose-600 dark:text-rose-400" role="alert">
+          <p
+            className="absolute inset-0 flex items-center justify-center p-6 text-sm text-rose-600 dark:text-rose-400"
+            role="alert"
+          >
             {previewError}
           </p>
         ) : !previewUrl ? (
@@ -164,12 +163,6 @@ export function ResumePdfPanel({
           </p>
         ) : null}
       </div>
-
-      {editMode && onResumeChange ? (
-        <div className="mt-6 border-t border-zinc-200/80 pt-6 dark:border-zinc-700/80">
-          <ResumeEditor resume={resume} onChange={onResumeChange} budgets={budgets} />
-        </div>
-      ) : null}
     </SectionCard>
   );
 }

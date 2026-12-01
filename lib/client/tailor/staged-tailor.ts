@@ -45,6 +45,10 @@ export function mergeStepPartial(
     ...partial,
     experience: partial.experience ?? prev.experience,
     projects: partial.projects ?? prev.projects,
+    projectAiSuggestions: {
+      ...prev.projectAiSuggestions,
+      ...partial.projectAiSuggestions,
+    },
   };
 }
 

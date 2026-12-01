@@ -32,6 +32,7 @@ import { defaultResumePdfBasename, shortJobTitleForFilename } from "@/lib/shared
 import { mergeResumeContactFromMaster } from "@/lib/client/profile/merge-resume-contact";
 import { ResumePdfPanel } from "@/components/resume/ResumePdfPanel";
 import { JdTermChips } from "@/components/tailor/JdTermChips";
+import { TailorReviewPanel } from "@/components/tailor/TailorReviewPanel";
 import { CoverLetterPanel } from "@/components/cover-letter/CoverLetterPanel";
 import { OutreachEmailPanel } from "@/components/outreach/OutreachEmailPanel";
 import { ApplicationAnswerPanel } from "@/components/tailor/ApplicationAnswerPanel";
@@ -43,6 +44,8 @@ import {
 import { runStagedTailorClient } from "@/lib/client/tailor/staged-tailor";
 import type { TailorStepId, TailorStepPrevious } from "@/lib/schemas/tailoring-steps";
 import { useLayoutFonts } from "@/lib/client/hooks/use-layout-fonts";
+import { layoutResume } from "@/lib/resume/engine/layout";
+import { getTemplate } from "@/lib/resume/templates/registry";
 import Link from "next/link";
 import { SectionCard } from "@/components/ui/SectionCard";
 
@@ -74,6 +77,8 @@ export default function HomeWorkspace() {
   const [outreachRecipientName, setOutreachRecipientName] = useState("");
   const [budgets, setBudgets] = useState<LineBudgets | undefined>();
   const [warnings, setWarnings] = useState<string[]>([]);
+  const [tailorChanges, setTailorChanges] = useState<TailorResponse["changes"]>([]);
+  const [tailorReviewItems, setTailorReviewItems] = useState<TailorResponse["reviewItems"]>([]);
   const [error, setError] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -90,6 +95,13 @@ export default function HomeWorkspace() {
     [masters, masterId],
   );
   const fontsReady = useLayoutFonts(templateId);
+
+  const resumeOverflowLines = useMemo(() => {
+    if (!resume || !fontsReady) return 0;
+    const overflowPt = layoutResume(resume, getTemplate(templateId)).overflow;
+    if (overflowPt <= 0) return 0;
+    return Math.ceil(overflowPt / getTemplate(templateId).profile.lineHeight);
+  }, [resume, templateId, fontsReady]);
   const tailorRequestId = useRef(0);
   const restoredFromStorage = useRef(false);
 
@@ -201,6 +213,8 @@ export default function HomeWorkspace() {
           setOutreachRecipientName(stored.outreachRecipientName ?? "");
           setBudgets(stored.budgets ?? stored.analysis.lineBudgets);
           setWarnings(stored.warnings);
+          setTailorChanges(stored.tailorChanges ?? []);
+          setTailorReviewItems(stored.tailorReviewItems ?? []);
           setAiUsage(stored.aiUsage);
           setStage("done");
         }
@@ -248,6 +262,31 @@ export default function HomeWorkspace() {
   useEffect(() => {
     saveDraft({ jobUrl, jobDescription, jobTitle, pdfBasename });
   }, [jobUrl, jobDescription, jobTitle, pdfBasename]);
+
+  /** Pull studio edits when returning from `/resume/studio`. */
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== "visible") return;
+      const stored = loadStoredTailorSession();
+      if (!stored?.resume || !completedPipelineKey || stored.pipelineKey !== completedPipelineKey) {
+        return;
+      }
+      setResume(stored.resume);
+      setTailorChanges(stored.tailorChanges ?? []);
+      setTailorReviewItems(stored.tailorReviewItems ?? []);
+      setWarnings(stored.warnings ?? []);
+      if (stored.pdfBasename?.trim()) {
+        pdfBasenameCustom.current = true;
+        setPdfBasename(stored.pdfBasename);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    window.addEventListener("focus", onVisible);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("focus", onVisible);
+    };
+  }, [completedPipelineKey]);
 
   const modelPickerProvider = resolveModelPickerProvider(
     provider,
@@ -339,6 +378,8 @@ export default function HomeWorkspace() {
         setOutreachEmail(null);
         setBudgets(data.analysis.lineBudgets);
         setWarnings(data.warnings ?? []);
+        setTailorChanges(data.changes ?? []);
+        setTailorReviewItems(data.reviewItems ?? []);
         setAiUsage(data.aiUsage);
         const hiring = data.analysis.hiringCompanyNames;
         const nextTitle = title.trim()
@@ -365,6 +406,8 @@ export default function HomeWorkspace() {
           analysis: data.analysis,
           budgets: data.analysis.lineBudgets,
           warnings: data.warnings ?? [],
+          tailorChanges: data.changes ?? [],
+          tailorReviewItems: data.reviewItems ?? [],
           aiUsage: data.aiUsage,
         });
         setStage("done");
@@ -823,12 +866,19 @@ export default function HomeWorkspace() {
         ) : null}
 
         {analysis ? <JdTermChips analysis={analysis} /> : null}
-        {warnings.length ? (
-          <ul className="text-xs text-amber-700 dark:text-amber-300">
-            {warnings.map((w) => (
-              <li key={w}>• {w}</li>
-            ))}
-          </ul>
+        {resume ? (
+          <TailorReviewPanel
+            resume={resume}
+            changes={tailorChanges}
+            reviewItems={tailorReviewItems}
+            warnings={warnings}
+            pageOverflowLines={resumeOverflowLines}
+            onResumeChange={(next) => {
+              setResume(next);
+              const stored = loadStoredTailorSession();
+              if (stored) saveStoredTailorSession({ ...stored, resume: next });
+            }}
+          />
         ) : null}
 
         {jobDescription.length >= 50 || coverLetter ? (
@@ -890,9 +940,7 @@ export default function HomeWorkspace() {
             templateId={templateId}
             jobTitle={jobTitle}
             analysis={analysis}
-            budgets={budgets}
             downloadBasename={pdfBasename}
-            onResumeChange={setResume}
           />
         ) : (
           <SectionCard title="Preview & PDF" subtitle="One-page layout with live PDF export.">

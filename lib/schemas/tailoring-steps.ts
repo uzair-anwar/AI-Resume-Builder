@@ -34,6 +34,8 @@ export const TailorStepPreviousSchema = z.object({
   skillCategoryOrder: z.array(z.string()).optional(),
   projects: z.array(ProjectStepItemSchema).optional(),
   headline: z.string().optional(),
+  /** AI project copy that failed guardrails but is shown in review for optional apply. */
+  projectAiSuggestions: z.record(z.string(), z.string()).optional(),
 });
 
 export type TailorStepPrevious = z.infer<typeof TailorStepPreviousSchema>;
@@ -64,6 +66,7 @@ export const TailorStepPartialSchema = z.object({
   skillCategoryOrder: z.array(z.string()).optional(),
   projects: z.array(ProjectStepItemSchema).optional(),
   headline: z.string().optional(),
+  projectAiSuggestions: z.record(z.string(), z.string()).optional(),
 });
 
 export type TailorStepPartial = z.infer<typeof TailorStepPartialSchema>;

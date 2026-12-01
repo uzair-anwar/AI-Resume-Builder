@@ -17,6 +17,7 @@ import { detectRoleFamily } from "@/lib/server/ats/role-families";
 import { polishTailoringResult } from "@/lib/server/resume/polish-resume-copy";
 import { repairTailoring } from "@/lib/server/resume/validate-tailoring";
 import { stagedToTailoringResult } from "@/lib/server/tailor/tailor-steps/run-step";
+import { buildTailorReviewItems } from "@/lib/server/tailor/build-tailor-review-items";
 import { PRIVATE_HEADERS } from "@/lib/shared/api-headers";
 import type { ProfileOverride } from "@/lib/schemas/profile";
 
@@ -93,23 +94,26 @@ export async function POST(req: Request) {
     let resumeView = assembleResumeView(tailoring, data);
     resumeView = fitResumeViewToOnePage(resumeView, analysis);
     const scoredAnalysis = attachAtsScorecard(analysis, workingResume, resumeView);
+    const mergedWarnings = [
+      ...(parsed.data.warnings ?? []),
+      ...(resume.projects.length > RESUME_MAX_PROJECTS && analysis.selectedProjectIds?.length
+        ? [
+            `Projects on this resume (JD fit): ${selectedProjectLabel(workingResume, analysis.selectedProjectIds)}.`,
+          ]
+        : []),
+      ...(report.count
+        ? [`Layout guardrails adjusted ${report.count} item(s) to fit the one-page template.`]
+        : []),
+    ];
+    const changes = buildChanges(resume, data);
 
     return NextResponse.json(
       {
         resume: resumeView,
         analysis: scoredAnalysis,
-        changes: buildChanges(resume, data),
-        warnings: [
-          ...(parsed.data.warnings ?? []),
-          ...(resume.projects.length > RESUME_MAX_PROJECTS && analysis.selectedProjectIds?.length
-            ? [
-                `Projects on this resume (JD fit): ${selectedProjectLabel(workingResume, analysis.selectedProjectIds)}.`,
-              ]
-            : []),
-          ...(report.count
-            ? [`Layout guardrails adjusted ${report.count} item(s) to fit the one-page template.`]
-            : []),
-        ],
+        changes,
+        reviewItems: buildTailorReviewItems(resume, mergedWarnings, changes, parsed.data.previous),
+        warnings: mergedWarnings,
         aiUsage: parsed.data.aiUsage,
       },
       { headers: PRIVATE_HEADERS },

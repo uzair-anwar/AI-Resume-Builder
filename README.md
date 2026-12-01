@@ -193,6 +193,7 @@ scripts/                  # import-path helpers after refactors
 | Path | Role |
 |------|------|
 | `components/tailor/HomeWorkspace.tsx` | Main UI |
+| `app/resume/studio/page.tsx` | Resume Studio (split editor + live PDF preview) |
 | `lib/server/tailor/tailor-steps/pipeline.ts` | End-to-end tailor pipeline |
 | `lib/server/tailor/tailoring-workspace.ts` | Master profile + top-3 project slice per JD |
 | `lib/server/ats/analyze-job.ts` | JD analysis + line budgets |
@@ -206,7 +207,10 @@ scripts/                  # import-path helpers after refactors
 
 Ideas that fit the current architecture but are not fully built yet:
 
-- **UI** — Side-by-side editor + PDF on ultra-wide screens; light/dark theme toggle (today follows system).
+- **Resume Studio** — After tailoring, use **Edit resume** or go to [`/resume/studio`](app/resume/studio/page.tsx) for a full-height split layout: content/design sidebar, live PDF preview, undo/redo, template picker, and export. Edits sync back to the home page via `localStorage` session cache.
+
+**Resume Studio quick check:** (1) Tailor a resume on `/`. (2) Click **Edit resume**. (3) Change summary text — preview updates without scrolling the home page. (4) **← Tailor** — home preview and outreach email reflect the new copy. (5) Export PDF from the studio bar matches the preview.
+- **UI** — Light/dark theme toggle (today follows system); click-to-edit on preview (future).
 - **Projects** — Optional AI tie-break when two projects score similarly; manual pin/exclude projects per application.
 - **ATS** — Export Jobscan-style checklist; optional “target score” hints without changing core scoring math.
 - **Profile** — Visual project/fact editor instead of JSON-only overrides; import from LinkedIn/PDF (with review).

@@ -4,6 +4,7 @@ import type { TailoringResult } from "@/lib/schemas/tailoring";
 import { getFactById } from "./master-resume";
 import { buildSkillInputs } from "@/lib/skills/skill-inputs";
 import { activeProfile } from "@/lib/resume/layout/profile";
+import { splitTailoredDescriptionIntoBullets } from "@/lib/shared/tailored-project-bullets";
 
 /** Skills block of the resume view for the selected skills, in category order. */
 export function buildSkillsView(
@@ -51,19 +52,20 @@ export function assembleResumeView(resume: MasterResume, tailored: TailoringResu
     };
   });
 
+  const bulletProjects = activeProfile().projectStyle === "bullets";
   const projects = tailored.projects.map((p) => {
     const src = resume.projects.find((x) => x.id === p.projectId)!;
-    // Bullet-style templates print the master's project facts verbatim (they are already sized for
-    // the layout); paragraph-style templates (MERN) print the tailored description.
-    const verbatim = activeProfile().projectStyle === "bullets";
+    const bullets = bulletProjects
+      ? splitTailoredDescriptionIntoBullets(p.description, src.facts)
+      : src.facts.map((f) => ({ text: f.text, sourceFactIds: [f.id] }));
     return {
       id: src.id,
       name: src.name,
       link: src.link,
-      description: verbatim ? src.facts.map((f) => f.text).join(" ") : p.description,
+      description: p.description,
       tagline: src.tagline,
-      bullets: src.facts.map((f) => ({ text: f.text, sourceFactIds: [f.id] })),
-      sourceFactIds: verbatim ? src.facts.map((f) => f.id) : p.sourceFactIds,
+      bullets,
+      sourceFactIds: p.sourceFactIds,
     };
   });
 
@@ -84,18 +86,40 @@ export function buildChanges(resume: MasterResume, tailored: TailoringResult) {
   if (tailored.summary.trim() !== defaultSummary.trim()) {
     changes.push({
       factId: "summary",
-      original: defaultSummary.slice(0, 200),
-      tailored: tailored.summary.slice(0, 200),
+      original: defaultSummary.slice(0, 400),
+      tailored: tailored.summary.slice(0, 400),
+    });
+  }
+  const defaultHeadline = resume.person.defaultHeadline.trim();
+  if (tailored.headline.trim() !== defaultHeadline) {
+    changes.push({
+      factId: "headline",
+      original: defaultHeadline.slice(0, 200),
+      tailored: tailored.headline.slice(0, 200),
     });
   }
   for (const exp of tailored.experience) {
     for (const b of exp.bullets) {
       for (const fid of b.sourceFactIds) {
         const orig = getFactById(resume, fid);
-        if (orig && orig !== b.text) {
+        if (orig && orig.trim() !== b.text.trim()) {
           changes.push({ factId: fid, original: orig, tailored: b.text });
         }
       }
+    }
+  }
+  for (const p of tailored.projects) {
+    const src = resume.projects.find((x) => x.id === p.projectId);
+    if (!src) continue;
+    const original = src.facts.map((f) => f.text).join("\n");
+    const same =
+      original.replace(/\s+/g, " ").trim() === p.description.replace(/\s+/g, " ").trim();
+    if (!same) {
+      changes.push({
+        factId: `project:${p.projectId}`,
+        original: original.slice(0, 800),
+        tailored: p.description.slice(0, 800),
+      });
     }
   }
   return changes;

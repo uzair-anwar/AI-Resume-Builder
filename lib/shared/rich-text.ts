@@ -16,9 +16,9 @@ function pushChar(spans: RichSpan[], ch: string, flags: StyleFlags) {
   const last = spans[spans.length - 1];
   if (
     last &&
-    last.bold === flags.bold &&
-    last.italic === flags.italic &&
-    last.small === flags.small
+    !!last.bold === flags.bold &&
+    !!last.italic === flags.italic &&
+    !!last.small === flags.small
   ) {
     last.text += ch;
     return;

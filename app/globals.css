@@ -274,3 +274,40 @@ body {
 .step-active-dot {
   animation: step-pulse 1.2s ease-in-out infinite;
 }
+
+/* WYSIWYG resume copy editor (stores **bold** / *italic* / {{small}} markup) */
+.rich-editor strong,
+.rich-editor b {
+  font-weight: 700;
+}
+
+.rich-editor em,
+.rich-editor i {
+  font-style: italic;
+}
+
+.rich-editor [data-rich="small"] {
+  font-size: 0.85em;
+  line-height: 1.35;
+  color: rgb(63 63 70);
+}
+
+@media (prefers-color-scheme: dark) {
+  .rich-editor [data-rich="small"] {
+    color: rgb(161 161 170);
+  }
+}
+
+.rich-editor ul {
+  margin: 0.25rem 0 0.25rem 1.1rem;
+  list-style-type: disc;
+}
+
+.rich-editor ol {
+  margin: 0.25rem 0 0.25rem 1.1rem;
+  list-style-type: decimal;
+}
+
+.rich-editor li {
+  margin: 0.125rem 0;
+}
