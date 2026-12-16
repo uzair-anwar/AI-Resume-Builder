@@ -2,6 +2,9 @@ import type { ResumeView } from "@/lib/schemas/resume";
 import type { TailorResponse } from "@/lib/schemas/tailoring";
 import { splitTailoredDescriptionIntoBullets } from "@/lib/shared/tailored-project-bullets";
 
+export type { ChangeOnResumeState } from "@/lib/shared/tailor-change-state";
+export { changeOnResume } from "@/lib/shared/tailor-change-state";
+
 type Change = TailorResponse["changes"][number];
 
 /** Revert a single tailored field to master wording (keep original). */
