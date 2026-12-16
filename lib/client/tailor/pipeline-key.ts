@@ -7,6 +7,7 @@ export type PipelineKeyInput = {
   jobDescription: string;
   provider: AiProviderChoice;
   allowFallback: boolean;
+  agentMode: boolean;
   modelsByProvider: Partial<Record<AiProviderId, string>>;
   serverProviders: AiProviderCatalog[];
 };
@@ -21,6 +22,7 @@ export function buildPipelineKey(input: PipelineKeyInput): string {
     jobDescription: input.jobDescription,
     provider: input.provider,
     allowFallback: input.allowFallback,
+    agentMode: input.agentMode,
     providerModels,
   });
 }

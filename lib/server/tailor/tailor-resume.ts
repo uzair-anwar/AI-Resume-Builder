@@ -7,8 +7,9 @@ import {
   resolveProviderChain,
 } from "@/lib/ai/provider-config";
 import { deterministicTailor } from "./deterministic-tailor";
-import { tailorResumeStagedOrFallback } from "./tailor-steps/pipeline";
+import { tailorResumeUnifiedOrFallback } from "./tailor-steps/unified-pipeline";
 import type { TailorAiOptions } from "./tailor-steps/run-ai-structured";
+import { prepareTailorAgent } from "./tailor-steps/tailor-agent";
 
 export type { TailorAiOptions };
 
@@ -32,5 +33,14 @@ export async function tailorResume(
     return fb;
   }
 
-  return tailorResumeStagedOrFallback(resume, jobText, ai);
+  const agentMode = ai.agentMode !== false;
+  const prepared = prepareTailorAgent(
+    {
+      ...ai,
+      /** Business default: agent owns provider + model when Smart routing is on. */
+      provider: agentMode ? "auto" : ai.provider,
+    },
+    agentMode,
+  );
+  return tailorResumeUnifiedOrFallback(resume, jobText, prepared);
 }

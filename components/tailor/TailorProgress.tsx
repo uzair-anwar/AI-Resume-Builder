@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { TailorStepId } from "@/lib/schemas/tailoring-steps";
 
 export type TailorStage = "idle" | "fetching" | "working" | "done";
 
-export type TailorProgressStepId = "fetch" | TailorStepId | "assemble" | "preview";
+export type TailorProgressStepId = "fetch" | "ai" | "assemble" | "preview";
 
 type Props = {
   stage: TailorStage;
@@ -18,11 +17,7 @@ type Props = {
 
 const STEP_DEFS: { id: TailorProgressStepId; label: string; skipWithoutUrl?: boolean }[] = [
   { id: "fetch", label: "Fetch job", skipWithoutUrl: true },
-  { id: "summary", label: "Summary" },
-  { id: "experience", label: "Work experience" },
-  { id: "skills", label: "Skills" },
-  { id: "projects", label: "Projects" },
-  { id: "headline", label: "Headline" },
+  { id: "ai", label: "Tailor resume (AI)" },
   { id: "assemble", label: "Finalize layout" },
   { id: "preview", label: "Preview ready" },
 ];
@@ -61,7 +56,7 @@ export function TailorProgress({ stage, viaUrl, activeStep, completedSteps }: Pr
       : stage === "done"
         ? "Resume tailored to this job."
         : activeStep
-          ? `AI step: ${STEP_DEFS.find((s) => s.id === activeStep)?.label ?? activeStep}…`
+          ? `Working: ${STEP_DEFS.find((s) => s.id === activeStep)?.label ?? activeStep}…`
           : "Tailoring your resume…";
 
   const stepState = (id: TailorProgressStepId): "done" | "active" | "todo" => {

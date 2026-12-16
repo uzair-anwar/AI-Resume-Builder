@@ -30,6 +30,7 @@ export async function POST(req: Request) {
         provider: parsed.data.provider,
         allowProviderFallback: parsed.data.allowProviderFallback,
         providerModels: parsed.data.providerModels,
+        agentMode: parsed.data.agentMode,
       });
       logInfo("tailor_done", { ok: !result.usedFallback });
       return NextResponse.json(result, { headers: PRIVATE_HEADERS });

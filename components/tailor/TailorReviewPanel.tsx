@@ -52,8 +52,8 @@ export function TailorReviewPanel({
 
       {info.length ? (
         <ul className="text-xs text-zinc-500 dark:text-zinc-400">
-          {info.map((line) => (
-            <li key={line}>{line}</li>
+          {info.map((line, i) => (
+            <li key={`info-${i}`}>{line}</li>
           ))}
         </ul>
       ) : null}
@@ -71,8 +71,8 @@ export function TailorReviewPanel({
       {review.length ? (
         <div className="rounded-lg border border-amber-200/80 bg-amber-50/60 px-3 py-2 dark:border-amber-800 dark:bg-amber-950/30">
           <ul className="list-inside list-disc text-xs text-amber-800 dark:text-amber-200">
-            {review.map((w) => (
-              <li key={w}>{w}</li>
+            {review.map((w, i) => (
+              <li key={`review-${i}`}>{w}</li>
             ))}
           </ul>
         </div>

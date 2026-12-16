@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AgentTraceSchema } from "./ai-status";
 import { ResumeViewSchema } from "./resume";
 
 export const TailoringResultSchema = z.object({
@@ -118,6 +119,7 @@ export const TailorResponseSchema = z.object({
     .optional(),
   usedFallback: z.boolean().optional(),
   aiUsage: AiUsageSchema.optional(),
+  agentTrace: AgentTraceSchema.optional(),
 });
 
 export type TailorResponse = z.infer<typeof TailorResponseSchema>;
