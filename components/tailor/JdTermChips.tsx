@@ -43,6 +43,11 @@ export function JdTermChips({ analysis }: { analysis: JobAnalysis }) {
                   +{delta}% boost
                 </span>
               </span>
+            ) : baseScore !== undefined && score !== undefined && delta === 0 ? (
+              <span className="text-xs text-amber-700 dark:text-amber-300">
+                Baseline {baseScore}% — re-tailor or add JD keywords to summary/bullets if score
+                should rise.
+              </span>
             ) : null}
             <span
               className={`rounded-md px-2.5 py-1 text-xs font-semibold ${

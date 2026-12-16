@@ -8,13 +8,13 @@ import type { OutreachEmail, OutreachEmailResponse } from "@/lib/schemas/outreac
 import { formatPlainEmailBody } from "@/lib/shared/email-body-format";
 import type { LineBudgets } from "@/lib/resume/layout/budgets";
 import type { AiProviderCatalog, AiProviderChoice, AiProviderId } from "@/lib/ai/provider-types";
-import { resolveModelPickerProvider } from "@/lib/ai/ui-helpers";
 import {
   loadAiProviderChoice,
   loadAllowProviderFallback,
   saveAiProviderChoice,
   saveAllowProviderFallback,
 } from "@/lib/client/ai/ai-provider-storage";
+import { loadAgentMode, saveAgentMode } from "@/lib/client/ai/agent-mode-storage";
 import { loadAllProviderModels, saveModelForProvider } from "@/lib/client/ai/ai-model-storage";
 import { buildPipelineKey } from "@/lib/client/tailor/pipeline-key";
 import { loadProfileOverride } from "@/lib/client/profile/profile-storage";
@@ -38,13 +38,17 @@ import {
   type TailorProgressStepId,
   type TailorStage,
 } from "@/components/tailor/TailorProgress";
-import { runStagedTailorClient } from "@/lib/client/tailor/staged-tailor";
-import type { TailorStepId, TailorStepPrevious } from "@/lib/schemas/tailoring-steps";
 import { useLayoutFonts } from "@/lib/client/hooks/use-layout-fonts";
 import { layoutResume } from "@/lib/resume/engine/layout";
 import { getTemplate } from "@/lib/resume/templates/registry";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { SectionCard } from "@/components/ui/SectionCard";
+import { AiSettingsModal } from "@/components/tailor/AiSettingsModal";
+import type { AgentTrace } from "@/lib/schemas/ai-status";
+
+function effectiveAiProvider(agentMode: boolean, choice: AiProviderChoice): AiProviderChoice {
+  return agentMode ? "auto" : choice;
+}
 
 export default function HomeWorkspace() {
   const [jobUrl, setJobUrl] = useState(() => loadDraft().jobUrl ?? "");
@@ -58,6 +62,11 @@ export default function HomeWorkspace() {
   const [allowFallback, setAllowFallback] = useState(() =>
     typeof window === "undefined" ? true : loadAllowProviderFallback(),
   );
+  const [agentMode, setAgentMode] = useState(() =>
+    typeof window === "undefined" ? true : loadAgentMode(),
+  );
+  const [agentTrace, setAgentTrace] = useState<AgentTrace | undefined>(undefined);
+  const [aiSettingsOpen, setAiSettingsOpen] = useState(false);
   const [serverProviders, setServerProviders] = useState<AiProviderCatalog[]>([]);
   const [fallbackOrder, setFallbackOrder] = useState<AiProviderId[]>([]);
   const [modelsByProvider, setModelsByProvider] = useState<Partial<Record<AiProviderId, string>>>(
@@ -109,10 +118,20 @@ export default function HomeWorkspace() {
       jobDescription,
       provider,
       allowFallback,
+      agentMode,
       modelsByProvider,
       serverProviders,
     }),
-    [masterId, jobUrl, jobDescription, provider, allowFallback, modelsByProvider, serverProviders],
+    [
+      masterId,
+      jobUrl,
+      jobDescription,
+      provider,
+      allowFallback,
+      agentMode,
+      modelsByProvider,
+      serverProviders,
+    ],
   );
 
   const currentPipelineKey = useMemo(() => {
@@ -192,6 +211,7 @@ export default function HomeWorkspace() {
           jobDescription: draft.jobDescription ?? "",
           provider: loadAiProviderChoice(),
           allowFallback: loadAllowProviderFallback(),
+          agentMode: loadAgentMode(),
           modelsByProvider: models,
           serverProviders: providers,
         });
@@ -289,13 +309,6 @@ export default function HomeWorkspace() {
     };
   }, [completedPipelineKey]);
 
-  const modelPickerProvider = resolveModelPickerProvider(provider, serverProviders, fallbackOrder);
-  const modelCatalog = serverProviders.find((p) => p.id === modelPickerProvider);
-  const selectedModel =
-    (modelPickerProvider && modelsByProvider[modelPickerProvider]) ||
-    modelCatalog?.defaultModelId ||
-    "";
-
   const tailor = useCallback(
     async (opts: { description: string; title: string; pipelineKey: string }) => {
       const { description, title, pipelineKey } = opts;
@@ -313,59 +326,30 @@ export default function HomeWorkspace() {
       setCompletedProgressSteps(viaUrl ? ["fetch"] : []);
       const override = loadProfileOverride(masterId);
 
-      const refreshPreview = async (previous: TailorStepPrevious, stepWarnings: string[]) => {
-        const res = await fetch("/api/tailor/assemble", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            masterId,
-            jobDescription: description,
-            previous,
-            warnings: stepWarnings,
-            ...(override ? { profileOverride: override } : {}),
-          }),
-        });
-        const data = await res.json();
-        if (res.ok && requestId === tailorRequestId.current) {
-          setResume(data.resume);
-          setAnalysis(data.analysis);
-          setBudgets(data.analysis.lineBudgets);
-        }
-      };
-
       try {
-        const staged = await runStagedTailorClient({
-          masterId,
-          jobDescription: description,
-          provider,
-          allowProviderFallback: allowFallback,
-          providerModels,
-          ...(override ? { profileOverride: override } : {}),
-          onStepStart: (step: TailorStepId) => setActiveProgressStep(step),
-          onStepComplete: async (step, _response, accumulated) => {
-            setCompletedProgressSteps((prev) => (prev.includes(step) ? prev : [...prev, step]));
-            await refreshPreview(accumulated, _response.warnings ?? []);
-          },
-        });
-
-        const accumulated = staged.previous;
-        const stepWarnings = [...staged.warnings];
-        setActiveProgressStep("assemble");
-        const assembleRes = await fetch("/api/tailor/assemble", {
+        setActiveProgressStep("ai");
+        const tailorRes = await fetch("/api/tailor", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             masterId,
             jobDescription: description,
-            previous: accumulated,
-            warnings: stepWarnings,
-            aiUsage: staged.lastAiUsage,
+            provider: effectiveAiProvider(agentMode, provider),
+            allowProviderFallback: allowFallback,
+            providerModels,
+            agentMode,
             ...(override ? { profileOverride: override } : {}),
           }),
         });
-        const data = (await assembleRes.json()) as TailorResponse & { error?: string };
+        const data = (await tailorRes.json()) as TailorResponse & { error?: string };
         if (requestId !== tailorRequestId.current) return;
-        if (!assembleRes.ok) throw new Error(data.error ?? "Tailoring failed");
+        if (!tailorRes.ok) throw new Error(data.error ?? "Tailoring failed");
+
+        setCompletedProgressSteps((prev) => (prev.includes("ai") ? prev : [...prev, "ai"]));
+        setActiveProgressStep("assemble");
+        setCompletedProgressSteps((prev) =>
+          prev.includes("assemble") ? prev : [...prev, "assemble"],
+        );
 
         setResume(data.resume);
         setAnalysis(data.analysis);
@@ -376,6 +360,7 @@ export default function HomeWorkspace() {
         setTailorChanges(data.changes ?? []);
         setTailorReviewItems(data.reviewItems ?? []);
         setAiUsage(data.aiUsage);
+        setAgentTrace(data.agentTrace);
         const hiring = data.analysis.hiringCompanyNames;
         const nextTitle = title.trim()
           ? shortJobTitleForFilename(title, { hiringCompanyNames: hiring })
@@ -390,7 +375,9 @@ export default function HomeWorkspace() {
         });
         setPdfBasename(basename);
         setCompletedPipelineKey(pipelineKey);
-        setCompletedProgressSteps((prev) => [...prev, "assemble", "preview"]);
+        setCompletedProgressSteps((prev) =>
+          prev.includes("preview") ? prev : [...prev, "preview"],
+        );
         setActiveProgressStep(null);
         saveStoredTailorSession({
           masterId,
@@ -417,7 +404,7 @@ export default function HomeWorkspace() {
         if (requestId === tailorRequestId.current) setLoading(false);
       }
     },
-    [masterId, provider, allowFallback, modelsByProvider, serverProviders, viaUrl],
+    [masterId, provider, allowFallback, agentMode, modelsByProvider, serverProviders, viaUrl],
   );
 
   const runGenerate = useCallback(async () => {
@@ -499,9 +486,10 @@ export default function HomeWorkspace() {
           jobDescription,
           jobTitle,
           ...(resume ? { tailoredResume: resume } : {}),
-          provider,
+          provider: effectiveAiProvider(agentMode, provider),
           allowProviderFallback: allowFallback,
           providerModels,
+          agentMode,
           ...(override ? { profileOverride: override } : {}),
         }),
       });
@@ -528,6 +516,7 @@ export default function HomeWorkspace() {
     resume,
     provider,
     allowFallback,
+    agentMode,
     modelsByProvider,
     serverProviders,
   ]);
@@ -562,9 +551,10 @@ export default function HomeWorkspace() {
           jobTitle,
           ...(resume ? { tailoredResume: resume } : {}),
           ...(outreachRecipientName.trim() ? { recipientName: outreachRecipientName.trim() } : {}),
-          provider,
+          provider: effectiveAiProvider(agentMode, provider),
           allowProviderFallback: allowFallback,
           providerModels,
+          agentMode,
           ...(override ? { profileOverride: override } : {}),
         }),
       });
@@ -598,6 +588,7 @@ export default function HomeWorkspace() {
     outreachRecipientEmail,
     provider,
     allowFallback,
+    agentMode,
     modelsByProvider,
     serverProviders,
   ]);
@@ -675,8 +666,8 @@ export default function HomeWorkspace() {
 
       <div className="flex w-full flex-col gap-6">
         <SectionCard
-          title="Job & AI"
-          subtitle="Paste a URL or description, then tailor in one click."
+          title="Job"
+          subtitle="Paste a URL or description, then tailor your resume in one click."
         >
           <div className="mb-4 flex flex-wrap items-end gap-x-4 gap-y-2">
             <label className="block min-w-[14rem] text-sm font-medium text-zinc-800 dark:text-zinc-200">
@@ -695,78 +686,50 @@ export default function HomeWorkspace() {
               </select>
             </label>
           </div>
-          <div className="grid w-full gap-4 md:grid-cols-[minmax(0,1fr)_11rem_14rem] md:items-end">
-            <label className="block text-sm font-medium text-zinc-800 dark:text-zinc-200">
-              Job URL
-              <div className="relative mt-0">
-                <input
-                  className="input-field pr-9"
-                  value={jobUrl}
-                  onChange={(e) => setJobUrl(e.target.value)}
-                  placeholder="https://boards.greenhouse.io/... or any job board link"
-                />
-                {jobUrl.trim() ? (
-                  <button
-                    type="button"
-                    aria-label="Clear job URL"
-                    className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
-                    onClick={() => setJobUrl("")}
-                  >
-                    <span aria-hidden className="text-lg leading-none">
-                      ×
-                    </span>
-                  </button>
-                ) : null}
-              </div>
-            </label>
-            <label className="block text-sm font-medium text-zinc-800 dark:text-zinc-200">
-              AI provider
-              <select
-                className="input-field select-field"
-                value={provider}
-                onChange={(e) => {
-                  const v = e.target.value as AiProviderChoice;
-                  setProvider(v);
-                  saveAiProviderChoice(v);
-                }}
-              >
-                <option value="auto">Auto (server fallback order)</option>
-                {serverProviders.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block text-sm font-medium text-zinc-800 dark:text-zinc-200">
-              Model
-              {modelPickerProvider && modelCatalog ? (
-                <>
-                  <span className="ml-1 text-xs font-normal text-zinc-500">
-                    ({modelCatalog.label}
-                    {provider === "auto" ? " · Auto primary" : ""})
+          <label className="block w-full text-sm font-medium text-zinc-800 dark:text-zinc-200">
+            Job URL
+            <div className="relative mt-0">
+              <input
+                className="input-field pr-9"
+                value={jobUrl}
+                onChange={(e) => setJobUrl(e.target.value)}
+                placeholder="https://boards.greenhouse.io/... or any job board link"
+              />
+              {jobUrl.trim() ? (
+                <button
+                  type="button"
+                  aria-label="Clear job URL"
+                  className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                  onClick={() => setJobUrl("")}
+                >
+                  <span aria-hidden className="text-lg leading-none">
+                    ×
                   </span>
-                  <select
-                    className="input-field select-field"
-                    value={selectedModel}
-                    onChange={(e) => {
-                      const id = modelPickerProvider;
-                      const v = e.target.value;
-                      setModelsByProvider((prev) => ({ ...prev, [id]: v }));
-                      saveModelForProvider(id, v);
-                    }}
-                  >
-                    {modelCatalog.models.map((m) => (
-                      <option key={m.id} value={m.id}>
-                        {m.label}
-                      </option>
-                    ))}
-                  </select>
+                </button>
+              ) : null}
+            </div>
+          </label>
+
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
+            <p className="text-zinc-600 dark:text-zinc-400">
+              {agentMode ? (
+                <>
+                  <span className="inline-flex items-center gap-1.5">
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" aria-hidden />
+                    Smart AI routing handles models automatically.
+                  </span>
                 </>
               ) : (
-                <p className="mt-1 text-xs text-zinc-500">Select a configured provider</p>
+                "Manual AI provider/model (smart routing off)."
               )}
-            </label>
+            </p>
+            <button
+              type="button"
+              className="text-xs font-medium text-violet-600 underline-offset-2 hover:underline dark:text-violet-400"
+              onClick={() => setAiSettingsOpen(true)}
+            >
+              Advanced AI settings…
+            </button>
           </div>
 
           <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-zinc-200/80 pt-5 dark:border-zinc-700/80">
@@ -782,35 +745,41 @@ export default function HomeWorkspace() {
                   ? "Extract job & tailor resume"
                   : "Tailor resume"}
             </button>
-            <label className="flex max-w-xl items-start gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="mt-1"
-                checked={allowFallback}
-                onChange={(e) => {
-                  setAllowFallback(e.target.checked);
-                  saveAllowProviderFallback(e.target.checked);
-                }}
-              />
-              <span className="text-zinc-600 dark:text-zinc-400">
-                Allow fallback if the chosen provider is rate-limited or unavailable.
-              </span>
-            </label>
           </div>
 
           {inputsStale ? (
             <p className="text-xs text-amber-700 dark:text-amber-300">
-              URL, description, provider, model, or fallback setting changed — click the button
-              above to fetch and tailor again.
+              Job inputs or AI settings changed — click the button above to tailor again.
             </p>
           ) : null}
 
-          {provider === "auto" && serverProviders.length > 1 ? (
-            <p className="text-xs text-zinc-500">
-              In Auto mode, fallback providers use the model you last chose for each company (saved
-              in this browser).
-            </p>
-          ) : null}
+          <AiSettingsModal
+            open={aiSettingsOpen}
+            onClose={() => setAiSettingsOpen(false)}
+            provider={provider}
+            onProviderChange={(v) => {
+              setProvider(v);
+              saveAiProviderChoice(v);
+            }}
+            allowFallback={allowFallback}
+            onAllowFallbackChange={(v) => {
+              setAllowFallback(v);
+              saveAllowProviderFallback(v);
+            }}
+            agentMode={agentMode}
+            onAgentModeChange={(on) => {
+              setAgentMode(on);
+              saveAgentMode(on);
+            }}
+            serverProviders={serverProviders}
+            fallbackOrder={fallbackOrder}
+            modelsByProvider={modelsByProvider}
+            onModelChange={(id, modelId) => {
+              setModelsByProvider((prev) => ({ ...prev, [id]: modelId }));
+              saveModelForProvider(id, modelId);
+            }}
+            agentTrace={agentTrace}
+          />
 
           <label className="mt-5 block w-full text-sm font-medium text-zinc-800 dark:text-zinc-200">
             Job description
@@ -917,6 +886,7 @@ export default function HomeWorkspace() {
             jobTitle={jobTitle}
             resume={resume}
             provider={provider}
+            agentMode={agentMode}
             allowFallback={allowFallback}
             serverProviders={serverProviders}
             modelsByProvider={modelsByProvider}
