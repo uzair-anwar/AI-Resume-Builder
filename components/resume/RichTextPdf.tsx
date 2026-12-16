@@ -73,9 +73,7 @@ export function RichParagraph({
   const lineRuns = lines.reduce<{ line: (typeof lines)[number]; start: number; end: number }[]>(
     (acc, line) => {
       const start =
-        acc.length === 0
-          ? 0
-          : acc[acc.length - 1]!.end + (acc[acc.length - 1]!.line.last ? 0 : 1);
+        acc.length === 0 ? 0 : acc[acc.length - 1]!.end + (acc[acc.length - 1]!.line.last ? 0 : 1);
       const end = start + line.text.length;
       acc.push({ line, start, end });
       return acc;

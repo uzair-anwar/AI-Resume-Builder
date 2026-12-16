@@ -29,7 +29,7 @@ const FIXES = [
     ],
   ],
   [
-    "lib/server/tailor/prompts-staged.ts",
+    "lib/server/tailor/prompts-section.ts",
     [
       ['from "./ai/redact"', 'from "@/lib/server/ai/redact"'],
       ['from "./evidence-mapper"', 'from "@/lib/server/ats/evidence-mapper"'],
@@ -46,7 +46,6 @@ const FIXES = [
       ['from "./role-families"', 'from "@/lib/server/ats/role-families"'],
     ],
   ],
-  ["lib/server/tailor/prompts.ts", [['from "./ai/redact"', 'from "@/lib/server/ai/redact"']]],
   [
     "lib/server/tailor/deterministic-tailor.ts",
     [
@@ -90,19 +89,5 @@ for (const [rel, pairs] of FIXES) {
   for (const [a, b] of pairs) text = text.split(a).join(b);
   fs.writeFileSync(file, text);
 }
-
-// tailor-steps pipeline imports
-const pipeline = path.join(ROOT, "lib/server/tailor/tailor-steps/pipeline.ts");
-let pt = fs.readFileSync(pipeline, "utf8");
-pt = pt.replace('from "../project-select"', 'from "@/lib/server/tailor/project-select"');
-pt = pt.replace('from "../tailoring-workspace"', 'from "@/lib/server/tailor/tailoring-workspace"');
-fs.writeFileSync(pipeline, pt);
-
-const runStep = path.join(ROOT, "lib/server/tailor/tailor-steps/run-step.ts");
-let rs = fs.readFileSync(runStep, "utf8");
-rs = rs.replace('from "../analyze-job"', 'from "@/lib/server/ats/analyze-job"');
-rs = rs.replace('from "../headline-align"', 'from "@/lib/server/ats/headline-align"');
-rs = rs.replace('from "../role-families"', 'from "@/lib/server/ats/role-families"');
-fs.writeFileSync(runStep, rs);
 
 console.log("Fixed server cross-imports");

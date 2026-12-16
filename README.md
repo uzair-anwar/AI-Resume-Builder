@@ -20,12 +20,10 @@ If you only want to **use** the app after someone else set it up, skip to [How t
 1. **Starts from your real profile** — name, jobs, projects, and facts in one of several master resumes under `data/resumes/<id>/master.json` (pick which one in the **Job & AI** card; optional per-master browser overrides on **Profile**).
 2. **Reads the job** — from a job board URL (Greenhouse, Lever, Ashby, and others when possible) or from text you paste.
 3. **Analyzes the posting** — JD terms as **matched**, **related**, or **missing**, with an internal **ATS match scorecard** (keywords in narrative, skills, title alignment, structure/metrics).
-4. **Uses AI in staged steps** (progress bar):
-   - **Summary** — job-aligned summary from verified summary facts.
-   - **Work experience** — Google XYZ–style bullets; preserves bullet count per role; prefers **numbers from source facts** and varied opening verbs.
-   - **Skills** — JD-matched skills first; gap-fill and exact JD phrasing where allowed.
-   - **Projects** — picks the **best 3 projects** for the JD from your full project pool, then tailors each description.
-   - **Headline** — short role title (e.g. Forward Deployed Engineer), not JD section headers.
+4. **Uses one unified AI pass** (progress bar), then deterministic finalize:
+   - Single structured call tailors **summary**, **experience** (Google XYZ bullets), **skills** order, **projects** (top JD-fit set), and **headline** together with one JD keyword plan.
+   - Deterministic polish — synonym dedupe, phrase weaving, one-page fit, ATS scorecard (same as before).
+   - The UI calls **`POST /api/tailor`** once; failed sections may get an extra per-section AI retry before finalize.
 5. **Deterministic polish** — synonym dedupe (JavaScript vs JS), title casing, metric backfill from facts, phrase weaving for ATS, one-page fit (drop low-relevance bullets before chopping text).
 6. **Cover letter** (optional) — Standard letter, short LinkedIn/Wellfound note, and talking points grounded in the tailored resume.
 7. **Live PDF preview** — edit in the browser, download `Name_RoleTitle.pdf`.
@@ -190,16 +188,16 @@ scripts/                  # import-path helpers after refactors
 
 **Key entry points**
 
-| Path                                         | Role                                                                                             |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `components/tailor/HomeWorkspace.tsx`        | Main UI                                                                                          |
-| `app/resume/studio/page.tsx`                 | Resume Studio (split editor + live PDF preview)                                                  |
-| `lib/server/tailor/tailor-steps/pipeline.ts` | End-to-end tailor pipeline                                                                       |
-| `lib/server/tailor/tailoring-workspace.ts`   | Master profile + top-3 project slice per JD                                                      |
-| `lib/server/ats/analyze-job.ts`              | JD analysis + line budgets                                                                       |
-| `lib/client/session/session-result.ts`       | Browser cache of last tailor run                                                                 |
-| `data/resumes/index.json`                    | Registry of master resumes (id, label, template, role families)                                  |
-| `data/resumes/<id>/master.json`              | Content of one master resume (facts, skills, projects) — layout lives in `lib/resume/templates/` |
+| Path                                                 | Role                                                                                             |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `components/tailor/HomeWorkspace.tsx`                | Main UI                                                                                          |
+| `app/resume/studio/page.tsx`                         | Resume Studio (split editor + live PDF preview)                                                  |
+| `lib/server/tailor/tailor-steps/unified-pipeline.ts` | Unified tailor (`POST /api/tailor`)                                                              |
+| `lib/server/tailor/tailoring-workspace.ts`           | Master profile + top-3 project slice per JD                                                      |
+| `lib/server/ats/analyze-job.ts`                      | JD analysis + line budgets                                                                       |
+| `lib/client/session/session-result.ts`               | Browser cache of last tailor run                                                                 |
+| `data/resumes/index.json`                            | Registry of master resumes (id, label, template, role families)                                  |
+| `data/resumes/<id>/master.json`                      | Content of one master resume (facts, skills, projects) — layout lives in `lib/resume/templates/` |
 
 ---
 

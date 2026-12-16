@@ -51,16 +51,16 @@ Cross-cutting utilities: `format`, `text-normalize`, `format-headline`, `job-tit
 
 ## `lib/server/`
 
-| Folder                     | Purpose                                                          |
-| -------------------------- | ---------------------------------------------------------------- |
-| **`ats/`**                 | JD extract, taxonomy, phrase coverage, ATS score, analyze job    |
-| **`tailor/`**              | Staged AI steps, prompts, validators, project selection          |
-| **`tailor/tailor-steps/`** | Pipeline, per-step runners, skill ordering                       |
-| **`resume/`**              | Assemble view, validate/repair, polish, bullet metrics           |
-| **`cover-letter/`**        | Cover letter generation                                          |
-| **`job/`**                 | URL job extract + board extractors                               |
-| **`ai/`**                  | LLM providers (Groq, Gemini, …)                                  |
-| _(root)_                   | `safe-fetch`, `text-sanitize`, `layout-fonts`, `log`, `ip-guard` |
+| Folder                     | Purpose                                                            |
+| -------------------------- | ------------------------------------------------------------------ |
+| **`ats/`**                 | JD extract, taxonomy, phrase coverage, ATS score, analyze job      |
+| **`tailor/`**              | Unified + section prompts, validators, coercion, project selection |
+| **`tailor/tailor-steps/`** | Unified AI call, section retries, skill ordering                   |
+| **`resume/`**              | Assemble view, validate/repair, polish, bullet metrics             |
+| **`cover-letter/`**        | Cover letter generation                                            |
+| **`job/`**                 | URL job extract + board extractors                                 |
+| **`ai/`**                  | LLM providers (Groq, Gemini, …)                                    |
+| _(root)_                   | `safe-fetch`, `text-sanitize`, `layout-fonts`, `log`, `ip-guard`   |
 
 ## `lib/ai/`
 

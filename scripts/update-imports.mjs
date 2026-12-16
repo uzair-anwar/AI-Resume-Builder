@@ -21,7 +21,8 @@ const REPLACEMENTS = [
   ["@/lib/server/step-validation-helpers", "@/lib/server/tailor/step-validation-helpers"],
   ["@/lib/server/step-validators", "@/lib/server/tailor/step-validators"],
   ["@/lib/server/step-coercion", "@/lib/server/tailor/step-coercion"],
-  ["@/lib/server/prompts-staged", "@/lib/server/tailor/prompts-staged"],
+  ["@/lib/server/prompts-section", "@/lib/server/tailor/prompts-section"],
+  ["@/lib/server/prompts-staged", "@/lib/server/tailor/prompts-section"],
   ["@/lib/server/prompt-context", "@/lib/server/tailor/prompt-context"],
   ["@/lib/server/tailoring-workspace", "@/lib/server/tailor/tailoring-workspace"],
   ["@/lib/server/deterministic-tailor", "@/lib/server/tailor/deterministic-tailor"],
@@ -69,7 +70,6 @@ const REPLACEMENTS = [
   ["@/lib/client/session-result", "@/lib/client/session/session-result"],
   ["@/lib/client/session-draft", "@/lib/client/session/session-draft"],
   ["@/lib/client/pipeline-key", "@/lib/client/tailor/pipeline-key"],
-  ["@/lib/client/staged-tailor", "@/lib/client/tailor/staged-tailor"],
 
   ["@/lib/format-headline", "@/lib/shared/format-headline"],
   ["@/lib/text-normalize", "@/lib/shared/text-normalize"],
@@ -95,16 +95,14 @@ const RELATIVE = [
   ['from "../project-select"', 'from "@/lib/server/tailor/project-select"'],
   ['from "../tailoring-workspace"', 'from "@/lib/server/tailor/tailoring-workspace"'],
   ['from "../polish-resume-copy"', 'from "@/lib/server/resume/polish-resume-copy"'],
-  ['from "../prompts-staged"', 'from "@/lib/server/tailor/prompts-staged"'],
+  ['from "../prompts-staged"', 'from "@/lib/server/tailor/prompts-section"'],
+  ['from "../prompts-section"', 'from "@/lib/server/tailor/prompts-section"'],
   ['from "../step-coercion"', 'from "@/lib/server/tailor/step-coercion"'],
   ['from "../step-validators"', 'from "@/lib/server/tailor/step-validators"'],
   ['from "../step-validation-helpers"', 'from "@/lib/server/tailor/step-validation-helpers"'],
   ['from "../master-resume"', 'from "@/lib/server/resume/master-resume"'],
-  ['from "./run-step"', 'from "@/lib/server/tailor/tailor-steps/run-step"'],
-  ['from "./pipeline"', 'from "@/lib/server/tailor/tailor-steps/pipeline"'],
   ['from "./build-skills"', 'from "@/lib/server/tailor/tailor-steps/build-skills"'],
   ['from "./run-ai-structured"', 'from "@/lib/server/tailor/tailor-steps/run-ai-structured"'],
-  ['from "./apply-partial"', 'from "@/lib/server/tailor/tailor-steps/apply-partial"'],
 ];
 
 function walk(dir, acc = []) {
