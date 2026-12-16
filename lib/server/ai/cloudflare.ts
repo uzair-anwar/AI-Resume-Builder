@@ -1,5 +1,6 @@
 import "server-only";
-import { AI_HTTP_TIMEOUT_MS, readProviderEnv } from "@/lib/ai/provider-config";
+import { readProviderEnv } from "@/lib/ai/provider-config";
+import { resolveHttpTimeoutMs } from "@/lib/server/ai/http-timeout-override";
 import { parseJsonFromModelText } from "@/lib/ai/parse-json";
 import { AiProviderError, type TailoringAiProvider } from "@/lib/ai/provider-types";
 import { fetchWithTimeout } from "./http";
@@ -30,7 +31,10 @@ export function createCloudflareProvider(): TailoringAiProvider | null {
             temperature: 0.2,
           }),
         },
-        { providerId: "cloudflare", timeoutMs: AI_HTTP_TIMEOUT_MS },
+        {
+          providerId: "cloudflare",
+          timeoutMs: options.httpTimeoutMs ?? resolveHttpTimeoutMs(),
+        },
       );
       const json = await res.json();
       const text =
@@ -41,7 +45,7 @@ export function createCloudflareProvider(): TailoringAiProvider | null {
       if (!text || typeof text !== "string") {
         throw new AiProviderError("Empty model response", "PARSE", undefined, "cloudflare");
       }
-      return { raw: parseJsonFromModelText(text) };
+      return { raw: parseJsonFromModelText(text), responseHeaders: res.headers };
     },
   };
 }

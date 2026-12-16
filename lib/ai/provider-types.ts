@@ -19,9 +19,15 @@ export type StructuredChatOptions = {
   jsonSchema: Record<string, unknown>;
   maxTokens?: number;
   model: string;
+  /** When set, overrides default AI_HTTP_TIMEOUT_MS for this call only. */
+  httpTimeoutMs?: number;
 };
 
-export type AiCallResult = { raw: unknown };
+export type AiCallResult = {
+  raw: unknown;
+  /** Response headers for quota telemetry (Groq rate limits, etc.). */
+  responseHeaders?: Headers;
+};
 
 export interface TailoringAiProvider {
   meta: { id: AiProviderId; label: string };

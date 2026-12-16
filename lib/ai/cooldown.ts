@@ -18,6 +18,12 @@ export function isProviderCoolingDown(id: AiProviderId, now = Date.now()): boole
   return true;
 }
 
+export function providerCooldownRemainingSec(id: AiProviderId, now = Date.now()): number {
+  const end = until.get(id);
+  if (!end || now >= end) return 0;
+  return Math.ceil((end - now) / 1000);
+}
+
 export function clearProviderCooldown(id: AiProviderId): void {
   until.delete(id);
 }

@@ -1,5 +1,6 @@
 import "server-only";
-import { AI_HTTP_TIMEOUT_MS, readProviderEnv } from "@/lib/ai/provider-config";
+import { readProviderEnv } from "@/lib/ai/provider-config";
+import { resolveHttpTimeoutMs } from "@/lib/server/ai/http-timeout-override";
 import { parseJsonFromModelText } from "@/lib/ai/parse-json";
 import { AiProviderError, type TailoringAiProvider } from "@/lib/ai/provider-types";
 import { fetchWithTimeout } from "./http";
@@ -39,7 +40,10 @@ export function createGeminiProvider(): TailoringAiProvider | null {
             },
           }),
         },
-        { providerId: "gemini", timeoutMs: AI_HTTP_TIMEOUT_MS },
+        {
+          providerId: "gemini",
+          timeoutMs: options.httpTimeoutMs ?? resolveHttpTimeoutMs(),
+        },
       );
       const json = await res.json();
       const parts = json.candidates?.[0]?.content?.parts;
@@ -47,7 +51,7 @@ export function createGeminiProvider(): TailoringAiProvider | null {
       if (!text) {
         throw new AiProviderError("Empty model response", "PARSE", undefined, "gemini");
       }
-      return { raw: parseJsonFromModelText(text) };
+      return { raw: parseJsonFromModelText(text), responseHeaders: res.headers };
     },
   };
 }

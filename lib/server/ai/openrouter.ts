@@ -1,5 +1,6 @@
 import "server-only";
-import { AI_HTTP_TIMEOUT_MS, readProviderEnv } from "@/lib/ai/provider-config";
+import { readProviderEnv } from "@/lib/ai/provider-config";
+import { resolveHttpTimeoutMs } from "@/lib/server/ai/http-timeout-override";
 import { parseJsonFromModelText } from "@/lib/ai/parse-json";
 import { assertOpenRouterFreeModel } from "@/lib/ai/provider-models";
 import { AiProviderError, type TailoringAiProvider } from "@/lib/ai/provider-types";
@@ -31,14 +32,17 @@ export function createOpenRouterProvider(): TailoringAiProvider | null {
             response_format: { type: "json_object" },
           }),
         },
-        { providerId: "openrouter", timeoutMs: AI_HTTP_TIMEOUT_MS },
+        {
+          providerId: "openrouter",
+          timeoutMs: options.httpTimeoutMs ?? resolveHttpTimeoutMs(),
+        },
       );
       const json = await res.json();
       const content = json.choices?.[0]?.message?.content;
       if (!content || typeof content !== "string") {
         throw new AiProviderError("Empty model response", "PARSE", undefined, "openrouter");
       }
-      return { raw: parseJsonFromModelText(content) };
+      return { raw: parseJsonFromModelText(content), responseHeaders: res.headers };
     },
   };
 }

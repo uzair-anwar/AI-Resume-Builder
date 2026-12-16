@@ -39,6 +39,7 @@ yarn-error.log*
 
 # local resume extraction artifacts
 /resume-sources/
+data/ai-telemetry.jsonl
 
 # vercel
 .vercel
