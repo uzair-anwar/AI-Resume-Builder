@@ -241,7 +241,8 @@ export async function generateOutreachEmail(
   const warnings: string[] = [];
 
   const result = await runStructuredAiCall<OutreachEmail>({
-    ai,
+    callKind: "outreach_email",
+    ai: { ...ai, agentMode: ai.agentMode !== false },
     messages: [
       { role: "system", content: outreachEmailSystemPrompt() },
       {

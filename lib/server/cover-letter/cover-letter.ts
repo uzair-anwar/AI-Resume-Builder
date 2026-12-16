@@ -203,7 +203,8 @@ export async function generateCoverLetter(
   const warnings: string[] = [];
 
   const result = await runStructuredAiCall<CoverLetterVariants>({
-    ai,
+    callKind: "cover_letter",
+    ai: { ...ai, agentMode: ai.agentMode !== false },
     messages: [
       { role: "system", content: coverLetterSystemPrompt() },
       { role: "user", content: coverLetterUserPrompt(jobText, resume, view, jobTitleHint) },

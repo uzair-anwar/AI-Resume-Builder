@@ -162,7 +162,8 @@ export async function generateApplicationAnswer(
   const trimmedQuestion = question.trim();
 
   const result = await runStructuredAiCall<ApplicationAnswer>({
-    ai,
+    callKind: "application_answer",
+    ai: { ...ai, agentMode: ai.agentMode !== false },
     messages: [
       { role: "system", content: applicationAnswerSystemPrompt() },
       {

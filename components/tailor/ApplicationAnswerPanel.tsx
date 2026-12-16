@@ -12,6 +12,7 @@ type Props = {
   jobTitle?: string;
   resume: ResumeView | null;
   provider: AiProviderChoice;
+  agentMode: boolean;
   allowFallback: boolean;
   serverProviders: AiProviderCatalog[];
   modelsByProvider: Partial<Record<AiProviderId, string>>;
@@ -48,6 +49,7 @@ export function ApplicationAnswerPanel({
   jobTitle,
   resume,
   provider,
+  agentMode,
   allowFallback,
   serverProviders,
   modelsByProvider,
@@ -89,9 +91,10 @@ export function ApplicationAnswerPanel({
           jobDescription,
           jobTitle,
           ...(resume ? { tailoredResume: resume } : {}),
-          provider,
+          provider: agentMode ? "auto" : provider,
           allowProviderFallback: allowFallback,
           providerModels,
+          agentMode,
           ...(override ? { profileOverride: override } : {}),
         }),
       });

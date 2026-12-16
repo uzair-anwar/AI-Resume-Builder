@@ -19,6 +19,8 @@ export const TailorRequestSchema = z.object({
     .record(z.enum(["groq", "openrouter", "gemini", "cloudflare"]), z.string().max(200))
     .optional(),
   allowProviderFallback: z.boolean().optional(),
+  /** Server-side model agent (routing, escalation, telemetry). Default true when omitted. */
+  agentMode: z.boolean().optional(),
   geminiOptIn: z.boolean().optional(),
   profileOverride: z.record(z.string(), z.unknown()).optional(),
   /** Which master resume (data/resumes/index.json) this request is about. */
